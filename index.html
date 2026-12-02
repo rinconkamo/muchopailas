@@ -145,6 +145,39 @@
       animation: poemEmergeDark 3.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
 
+    #screen-boot {
+      color: #8cff9b;
+      font-family: "Courier New", Courier, monospace;
+      background: #020503;
+      text-shadow: 0 0 7px rgba(90, 255, 120, 0.65);
+    }
+    #screen-boot::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: repeating-linear-gradient(
+        to bottom,
+        transparent 0,
+        transparent 3px,
+        rgba(0, 0, 0, 0.28) 4px
+      );
+    }
+    #screen-boot.boot-shutdown {
+      background: #000;
+      text-shadow: none;
+    }
+    #screen-boot.boot-shutdown > * {
+      opacity: 0;
+      transition: opacity 180ms linear;
+    }
+    .boot-cursor {
+      animation: bootCursorBlink 0.75s steps(2, start) infinite;
+    }
+    @keyframes bootCursorBlink {
+      to { visibility: hidden; }
+    }
+
     @keyframes finReveal {
       0% { opacity: 0; transform: scale(0.85); filter: blur(10px); }
       100% { opacity: 1; transform: scale(1); filter: blur(0); }
@@ -163,6 +196,28 @@
 <body class="relative w-screen h-screen overflow-hidden bg-slate-950 text-slate-100">
 
   <canvas id="game-canvas" class="fixed inset-0 w-full h-full z-0"></canvas>
+
+  <section id="screen-boot" class="fixed inset-0 z-[60] flex flex-col items-center justify-center p-5 sm:p-8" aria-label="Terminal de inicio MuchoPailas">
+    <div class="w-full max-w-3xl border border-emerald-500/60 bg-black/90 p-5 sm:p-8 shadow-[0_0_30px_rgba(34,197,94,0.12)]">
+      <div class="mb-5 flex items-center justify-between gap-4 border-b border-emerald-900 pb-3 text-xs sm:text-sm">
+        <span>MUCHOPAILAS SYSTEM BIOS v1.80</span>
+        <span>MEM: 640K OK</span>
+      </div>
+      <div class="mb-6 text-xs leading-6 sm:text-sm">
+        <div>Copyright (C) KAMO INDUSTRIES 1986-2026</div>
+        <div>Iniciando terminal de carga...</div>
+        <div class="mt-2 text-amber-300">Inserte comando para iniciar el sistema:</div>
+      </div>
+      <button id="btn-boot-system" type="button" class="mb-3 border border-emerald-400 bg-emerald-950/40 px-4 py-3 text-sm font-bold tracking-widest text-emerald-200 hover:bg-emerald-900/70 focus:outline-none focus:ring-2 focus:ring-emerald-300 sm:text-base">
+        [ CARGAR SISTEMA ]
+      </button>
+      <pre id="boot-terminal-output" class="h-48 overflow-y-auto whitespace-pre-wrap break-all border-y border-emerald-950 py-3 text-[9px] leading-4 text-emerald-400 sm:h-56 sm:text-[11px]" aria-live="polite"></pre>
+      <div id="boot-status" class="mt-3 min-h-5 text-xs text-amber-300 sm:text-sm" aria-live="polite">SISTEMA EN ESPERA<span class="boot-cursor">_</span></div>
+      <button id="btn-open-manual-loader" type="button" class="mt-5 text-[10px] text-emerald-800 underline hover:text-emerald-400 focus:text-emerald-300">
+        ABRIR OPCIONES DE CARGA MANUAL
+      </button>
+    </div>
+  </section>
 
   <!-- ZONAS TÁCTILES PARA CAMINAR Y COMBATIR (NIVEL 1) -->
   <div id="touch-left" class="fixed inset-y-0 left-0 w-1/2 z-10 cursor-pointer"></div>
@@ -959,7 +1014,8 @@ hasta que el sol expandido la Tierra devora.
     (function () {
       'use strict';
 
-      const ARCHIVOS_DIR = './archivos/';
+      const ARCHIVOS_DIR = './archivos/MuchoPialas Assets/Fotos/';
+      const ASSET_LOAD_TIMEOUT_MS = 15000;
 
       function normalizeKey(str) {
         return String(str || '')
@@ -972,82 +1028,91 @@ hasta que el sol expandido la Tierra devora.
 
       const REQUIRED_ASSET_CATALOG = [
         // Nivel 1
-        { id: 'n1-logo', level: 'N1', label: 'logomuchopailas', type: 'image', candidates: ['logomuchopailas.png', 'logomuchopailas.jpg', 'logomuchopailas.jpeg', 'logomuchopailas.webp', 'logo.png', 'logo.jpg'] },
-        { id: 'n1-intro', level: 'N1', label: 'fotointro1.jpeg', type: 'image', candidates: ['fotointro1.jpeg', 'fotointro1.jpg', 'fotointro1.png', 'fotointro1.webp'] },
-        { id: 'n1-mp3', level: 'N1', label: 'level 1 pista 1 muchopailas.mp3', type: 'audio', candidates: ['level 1 pista 1 muchopailas.mp3', 'level 1 pista 1 muchopailas.wav', 'level 1 pista 1 muchopailas.ogg', 'pista1.mp3'] },
-        { id: 'n1-kamo', level: 'N1', label: 'kamo movimientos.jpg', type: 'image', candidates: ['kamo movimientos.jpg', 'kamo movimientos.png', 'kamo movimientos.jpeg', 'kamomovimientos.jpg', 'kamomovimientos.png'] },
-        { id: 'n1-gaspar', level: 'N1', label: 'gasparmuyasustado.jpg', type: 'image', candidates: ['gasparmuyasustado.jpg', 'gasparmuyasustado.png', 'gasparmuyasustado.jpeg', 'gasparmuyasustado.webp'] },
-        { id: 'n1-s1', level: 'N1', label: '1nivel1tristekamo1', type: 'image', candidates: ['1nivel1tristekamo1.jpg', '1nivel1tristekamo1.jpeg', '1nivel1tristekamo1.png'] },
-        { id: 'n1-s2', level: 'N1', label: '2nivel1ratasigueagaspar1', type: 'image', candidates: ['2nivel1ratasigueagaspar1.jpg', '2nivel1ratasigueagaspar1.jpeg', '2nivel1ratasigueagaspar1.png'] },
-        { id: 'n1-s3', level: 'N1', label: '3nivel1ratasigueagaspar2', type: 'image', candidates: ['3nivel1ratasigueagaspar2.jpg', '3nivel1ratasigueagaspar2.jpeg', '3nivel1ratasigueagaspar2.png'] },
-        { id: 'n1-s4', level: 'N1', label: '4nivel1ratagigante', type: 'image', candidates: ['4nivel1ratagigantejpeg.jpeg', '4nivel1ratagigantejpeg.jpg', '4nivel1ratagigante.jpeg', '4nivel1ratagigante.jpg', '4nivel1ratagigante.png'] },
-        { id: 'n1-s5', level: 'N1', label: '5nivel1kamovenceratagigante', type: 'image', candidates: ['5nivel1kamovenceratagigante.jpg', '5nivel1kamovenceratagigante.jpeg', '5nivel1kamovenceratagigante.png'] },
-        { id: 'n1-s6', level: 'N1', label: '6nivel1rataseva', type: 'image', candidates: ['6nivel1rataseva.jpg', '6nivel1rataseva.jpeg', '6nivel1rataseva.png'] },
-        { id: 'n1-s7', level: 'N1', label: '7nivel1inseparablesamigos', type: 'image', candidates: ['7nivel1inseparablesamigos.jpg', '7nivel1inseparablesamigos.jpeg', '7nivel1inseparablesamigos.png'] },
-        { id: 'n1-s8', level: 'N1', label: '8nivel1nivelcomplete', type: 'image', candidates: ['8nivel1nivelcomplete.jpg', '8nivel1nivelcomplete.jpeg', '8nivel1nivelcomplete.png'] },
+        { id: 'n1-intro', level: 'N1', label: 'fotointro1.jpeg', type: 'image', candidates: ['nivel 1/fotointro1.jpeg'] },
+        { id: 'n1-mp3', level: 'N1', label: 'level 1 pista 1 muchopailas.mp3', type: 'audio', candidates: ['nivel 1/level 1 pista 1 muchopailas.mp3'] },
+        { id: 'n1-kamo', level: 'N1', label: 'kamo movimientos.jpg', type: 'image', candidates: ['nivel 1/kamo movimientos.jpg'] },
+        { id: 'n1-gaspar', level: 'N1', label: 'gasparmuyasustado.jpg', type: 'image', candidates: ['nivel 1/gasparmuyasustado.jpg'] },
+        { id: 'n1-s1', level: 'N1', label: '1nivel1tristekamo1.jpeg', type: 'image', candidates: ['nivel 1/1nivel1tristekamo1.jpeg'] },
+        { id: 'n1-s2', level: 'N1', label: '2nivel1ratasigueagaspar1.jpeg', type: 'image', candidates: ['nivel 1/2nivel1ratasigueagaspar1.jpeg'] },
+        { id: 'n1-s3', level: 'N1', label: '3nivel1ratasigueagaspar2.jpeg', type: 'image', candidates: ['nivel 1/3nivel1ratasigueagaspar2.jpeg'] },
+        { id: 'n1-s4', level: 'N1', label: '4nivel1ratagigante.jpeg', type: 'image', candidates: ['nivel 1/4nivel1ratagigante.jpeg'] },
+        { id: 'n1-s5', level: 'N1', label: '5nivel1kamovenceratagigante.jpeg', type: 'image', candidates: ['nivel 1/5nivel1kamovenceratagigante.jpeg'] },
+        { id: 'n1-s6', level: 'N1', label: '6nivel1rataseva.jpeg', type: 'image', candidates: ['nivel 1/6nivel1rataseva.jpeg'] },
+        { id: 'n1-s7', level: 'N1', label: '7nivel1inseparablesamigos.jpeg', type: 'image', candidates: ['nivel 1/7nivel1inseparablesamigos.jpeg'] },
+        { id: 'n1-s8', level: 'N1', label: '8nivel1nivelcomplete.jpeg', type: 'image', candidates: ['nivel 1/8nivel1nivelcomplete.jpeg'] },
+        { id: 'extra-n1-gaspar-movimientos', level: 'N1', label: 'gasparmovimientos.jpg', type: 'image', candidates: ['nivel 1/gasparmovimientos.jpg'] },
 
         // Nivel 2
-        { id: 'n2-mp3', level: 'N2', label: 'level 2 pista 1 muchopailas.mp3', type: 'audio', candidates: ['level 2 pista 1 muchopailas.mp3', 'level 2 pista 1 muchopailas.wav', 'level 2 pista 1 muchopailas.ogg'] },
-        { id: 'n2-g-idle', level: 'N2', label: 'nivel2gasparIDLE', type: 'image', candidates: ['nivel2gasparIDLE.png', 'nivel2gasparIDLE.jpg', 'nivel2gasparIDLE.jpeg'] },
-        { id: 'n2-g-purr', level: 'N2', label: 'nivel2gasparhipnotico', type: 'image', candidates: ['nivel2gasparhipnotico.png', 'nivel2gasparhipnotico.jpg', 'nivel2gasparhipnotico.jpeg'] },
-        { id: 'n2-g-atk', level: 'N2', label: 'nivel2gasparattack', type: 'image', candidates: ['nivel2gasparattack.png', 'nivel2gasparattack.jpg', 'nivel2gasparattack.jpeg'] },
-        { id: 'n2-k-fear', level: 'N2', label: 'kamonivel2conmiedo', type: 'image', candidates: ['kamonivel2conmiedo.png', 'kamonivel2conmiedo.jpg', 'kamonivel2conmiedo.jpeg'] },
-        { id: 'n2-1', level: 'N2', label: '1nivel2titulo', type: 'image', candidates: ['1nivel2titulo.jpg', '1nivel2titulo.jpeg', '1nivel2titulo.png'] },
-        { id: 'n2-2', level: 'N2', label: '2nivel2fiesta', type: 'image', candidates: ['2nivel2fiesta.jpg', '2nivel2fiesta.jpeg', '2nivel2fiesta.png'] },
-        { id: 'n2-3', level: 'N2', label: '3nivel2saliendo1', type: 'image', candidates: ['3nivel2saliendo1.jpg', '3nivel2saliendo1.jpeg', '3nivel2saliendo.jpg'] },
-        { id: 'n2-4', level: 'N2', label: '4nivel2callesgafas', type: 'image', candidates: ['4nivel2callesgafas.jpg', '4nivel2callesgafas.jpeg', '4nivel2callesgafas.png'] },
-        { id: 'n2-5', level: 'N2', label: '5nivel2otrascalles', type: 'image', candidates: ['5nivel2otrascalles.jpg', '5nivel2otrascalles.jpeg', '5nivel2otrascalles.png'] },
-        { id: 'n2-6', level: 'N2', label: '6nivel2bandidos', type: 'image', candidates: ['6nivel2bandidos.jpg', '6nivel2bandidos.jpeg', '6nivel2bandidos.png'] },
-        { id: 'n2-7', level: 'N2', label: '7anivel2pelea1', type: 'image', candidates: ['7anivel2pelea1.jpg', '7anivel2pelea1.jpeg', '7nivel2pelea1.jpg'] },
-        { id: 'n2-8', level: 'N2', label: '8anivel2pelea2', type: 'image', candidates: ['8anivel2pelea2.jpg', '8anivel2pelea2.jpeg', '8nivel2pelea2.jpg'] },
-        { id: 'n2-9', level: 'N2', label: '9anivel2graciasgaspar', type: 'image', candidates: ['9anivel2graciasgaspar.jpg', '9anivel2graciasgaspar.jpeg', '9nivel2graciasgaspar.jpg'] },
-        { id: 'n2-10', level: 'N2', label: '10anivel2entrandoalsupermercado2', type: 'image', candidates: ['10anivel2entrandoalsupermercado2.jpg', '10anivel2entrandoalsupermercado2.jpeg', '10nivel2entrandoalsupermercado2.jpg'] },
-        { id: 'n2-11', level: 'N2', label: '11anivel2entrandoalsupermercado1', type: 'image', candidates: ['11anivel2entrandoalsupermercado1.jpg', '11anivel2entrandoalsupermercado1.jpeg', '11nivel2entrandoalsupermercado1.jpg'] },
-        { id: 'n2-12', level: 'N2', label: '12anivel2supermercado', type: 'image', candidates: ['12anivel2supermercado.jpg', '12anivel2supermercado.jpeg', '12nivel2supermercado.jpg'] },
-        { id: 'n2-13', level: 'N2', label: '13anivel2supermercado2', type: 'image', candidates: ['13anivel2supermercado2.jpg', '13anivel2supermercado2.jpeg', '13nivel2supermercado2.jpg'] },
-        { id: 'n2-14', level: 'N2', label: '14anivel2unplanodetalledela', type: 'image', candidates: ['14anivel2unplanodetalledela.jpg', '14anivel2unplanodetalledela.jpeg', '14nivel2unplanodetalledela.jpg'] },
-        { id: 'n2-15', level: 'N2', label: '14bnivel2rubia', type: 'image', candidates: ['14bnivel2rubia.jpg', '14bnivel2rubia.jpeg', '15nivel2rubia.jpg'] },
-        { id: 'n2-16', level: 'N2', label: '15anivel2ellosseacercan', type: 'image', candidates: ['15anivel2ellosseacercan.jpg', '15anivel2ellosseacercan.jpeg', '16nivel2ellosseacercan.jpg'] },
-        { id: 'n2-17', level: 'N2', label: '17nivel2gasparsaltafeliz', type: 'image', candidates: ['17nivel2gasparsaltafeliz.jpg', '17nivel2gasparsaltafeliz.jpeg', '17anivel2gasparsaltafeliz.jpg'] },
+        { id: 'n2-mp3', level: 'N2', label: 'level 2 pista 1 muchopailas.mp3', type: 'audio', candidates: ['nivel 2/level 2 pista 1 muchopailas.mp3'] },
+        { id: 'n2-g-idle', level: 'N2', label: 'nivel2gasparIDLE.jpg', type: 'image', candidates: ['nivel 2/nivel2gasparIDLE.jpg'] },
+        { id: 'n2-g-purr', level: 'N2', label: 'nivel2gasparhipnotico.jpg', type: 'image', candidates: ['nivel 2/nivel2gasparhipnotico.jpg'] },
+        { id: 'n2-g-atk', level: 'N2', label: 'nivel2gasparattack.jpg', type: 'image', candidates: ['nivel 2/nivel2gasparattack.jpg'] },
+        { id: 'n2-k-fear', level: 'N2', label: 'kamonivel2conmiedo.jpg', type: 'image', candidates: ['nivel 2/kamonivel2conmiedo.jpg'] },
+        { id: 'n2-1', level: 'N2', label: '1nivel2titulo.jpeg', type: 'image', candidates: ['nivel 2/1nivel2titulo.jpeg'] },
+        { id: 'n2-2', level: 'N2', label: '2nivel2fiesta.jpeg', type: 'image', candidates: ['nivel 2/2nivel2fiesta.jpeg'] },
+        { id: 'n2-3', level: 'N2', label: '3nivel2saliendo1.jpeg', type: 'image', candidates: ['nivel 2/3nivel2saliendo1.jpeg'] },
+        { id: 'n2-4', level: 'N2', label: '4nivel2callesgafas.jpg', type: 'image', candidates: ['nivel 2/4nivel2callesgafas.jpg'] },
+        { id: 'n2-5', level: 'N2', label: '5nivel2otrascalles.jpg', type: 'image', candidates: ['nivel 2/5nivel2otrascalles.jpg'] },
+        { id: 'n2-6', level: 'N2', label: '6nivel2bandidos.jpg', type: 'image', candidates: ['nivel 2/6nivel2bandidos.jpg'] },
+        { id: 'n2-7', level: 'N2', label: '7anivel2pelea1.jpg', type: 'image', candidates: ['nivel 2/7anivel2pelea1.jpg'] },
+        { id: 'n2-8', level: 'N2', label: '8anivel2pelea2.jpg', type: 'image', candidates: ['nivel 2/8anivel2pelea2.jpg'] },
+        { id: 'n2-9', level: 'N2', label: '9anivel2graciasgaspar.jpg', type: 'image', candidates: ['nivel 2/9anivel2graciasgaspar.jpg'] },
+        { id: 'n2-10', level: 'N2', label: '10anivel2entrandoalsupermercado2.jpg', type: 'image', candidates: ['nivel 2/10anivel2entrandoalsupermercado2.jpg'] },
+        { id: 'n2-11', level: 'N2', label: '11anivel2entrandoalsupermercado1.jpg', type: 'image', candidates: ['nivel 2/11anivel2entrandoalsupermercado1.jpg'] },
+        { id: 'n2-12', level: 'N2', label: '12anivel2supermercado.jpg', type: 'image', candidates: ['nivel 2/12anivel2supermercado.jpg'] },
+        { id: 'n2-13', level: 'N2', label: '13anivel2supermercado 2.jpg', type: 'image', candidates: ['nivel 2/13anivel2supermercado 2.jpg'] },
+        { id: 'n2-14', level: 'N2', label: '14anivel2unplanodetalledela.jpg', type: 'image', candidates: ['nivel 2/14anivel2unplanodetalledela.jpg'] },
+        { id: 'n2-15', level: 'N2', label: '14bnivel2rubia.jpg', type: 'image', candidates: ['nivel 2/14bnivel2rubia.jpg'] },
+        { id: 'n2-16', level: 'N2', label: '15anivel2ellosseacercan.jpg', type: 'image', candidates: ['nivel 2/15anivel2ellosseacercan.jpg'] },
+        { id: 'n2-17', level: 'N2', label: '17nivel2gasparsaltafeliz.jpg', type: 'image', candidates: ['nivel 2/17nivel2gasparsaltafeliz.jpg'] },
+        { id: 'extra-n2-closeup', level: 'N2', label: '16nivel2muycerca.jpg', type: 'image', candidates: ['nivel 2/16nivel2muycerca.jpg'] },
+        { id: 'extra-n2-gaspar-movimientos', level: 'N2', label: 'gasparnivel2movimientos.jpg', type: 'image', candidates: ['nivel 2/gasparnivel2movimientos.jpg'] },
 
         // Nivel 3
-        { id: 'n3-mp3-1', level: 'N3', label: 'level 3 pista 1 muchopailas.mp3', type: 'audio', candidates: ['level 3 pista 1 muchopailas.mp3', 'level 3 pista 1 muchopailas.wav', 'level 3 pista 1 muchopailas.ogg'] },
-        { id: 'n3-mp3-2', level: 'N3', label: 'level 3 pista 2 muchopailas.mp3', type: 'audio', candidates: ['level 3 pista 2 muchopailas.mp3', 'level 3 pista 2 muchopailas.wav', 'level 3 pista 2 muchopailas.ogg'] },
-        { id: 'n3-spr-rubia', level: 'N3', label: 'rubia1', type: 'image', candidates: ['rubia1.png', 'rubia1.jpg', 'rubia1.jpeg'] },
-        { id: 'n3-spr-escudo', level: 'N3', label: 'escudorubia', type: 'image', candidates: ['escudorubia.png', 'escudorubia.jpg', 'escudorubia.jpeg'] },
-        { id: 'n3-spr-kamo', level: 'N3', label: 'kamoasustado', type: 'image', candidates: ['kamoasustado.png', 'kamoasustado.jpg', 'kamoasustado.jpeg'] },
-        { id: 'n3-spr-gaspar', level: 'N3', label: 'gasparmiedo', type: 'image', candidates: ['gasparmiedo.png', 'gasparmiedo.jpg', 'gasparmiedo.jpeg', 'spritegasparmiedo.png'] },
-        { id: 'n3-1', level: 'N3', label: '1felicescaminan', type: 'image', candidates: ['1felicescaminan.jpg', '1felicescaminan.jpeg', '1felicescaminan.png'] },
-        { id: 'n3-2', level: 'N3', label: '2felicescaminan', type: 'image', candidates: ['2felicescaminan.jpg', '2felicescaminan.jpeg', '2felicescaminan.png'] },
-        { id: 'n3-3', level: 'N3', label: '3granfelicidad', type: 'image', candidates: ['3granfelicidad.jpg', '3granfelicidad.jpeg', '3granfelicidad.png'] },
-        { id: 'n3-4', level: 'N3', label: '4granabrazo', type: 'image', candidates: ['4granabrazo.jpg', '4granabrazo.jpeg', '4granabrazo.png'] },
-        { id: 'n3-5', level: 'N3', label: '5abrazofamilia', type: 'image', candidates: ['5abrazofamilia.jpg', '5abrazofamilia.jpeg', '5abrazofamilia.png'] },
-        { id: 'n3-6', level: 'N3', label: '6ellasientealgomaloeelcielo', type: 'image', candidates: ['6ellasientealgomaloeelcielo.jpg', '6ellasientealgomaloeelcielo.jpeg', '6ellasiente.jpg'] },
-        { id: 'n3-7', level: 'N3', label: '7ellaseprepara', type: 'image', candidates: ['7ellaseprepara.jpg', '7ellaseprepara.jpeg', '7ellaseprepara.png'] },
-        { id: 'n3-8', level: 'N3', label: '8ellasseprepara2', type: 'image', candidates: ['8ellasseprepara2.jpg', '8ellasseprepara2.jpeg', '8ellasseprepara2.png'] },
-        { id: 'n3-9', level: 'N3', label: '9estoylista', type: 'image', candidates: ['9estoylista.jpg', '9estoylista.jpeg', '9estoylista.png'] },
-        { id: 'n3-10', level: 'N3', label: '10lrubiafrentea0', type: 'image', candidates: ['10lrubiafrentea0.jpg', '10lrubiafrentea0.jpeg', '10rubiafrentea0.jpg'] },
-        { id: 'n3-11', level: 'N3', label: '11rubiafrentea1', type: 'image', candidates: ['11rubiafrentea1.jpg', '11rubiafrentea1.jpeg', '11rubiafrentea1.png'] },
-        { id: 'n3-12', level: 'N3', label: '12rubiafrentea2', type: 'image', candidates: ['12rubiafrentea2.jpg', '12rubiafrentea2.jpeg', '12rubiafrentea2.png'] },
-        { id: 'n3-13', level: 'N3', label: '13tododestruido', type: 'image', candidates: ['13tododestruido.jpg', '13tododestruido.jpeg', '13tododestruido.png'] },
-        { id: 'n3-14', level: 'N3', label: '14vamospalacasa', type: 'image', candidates: ['14vamospalacasa.jpg', '14vamospalacasa.jpeg', '14vamospalacasa.png'] },
-        { id: 'n3-15', level: 'N3', label: '15ellosentranaedificio', type: 'image', candidates: ['15ellosentranaedificio.jpg', '15ellosentranaedificio.jpeg', '15ellosentranaedificio.png'] },
-        { id: 'n3-16', level: 'N3', label: '16miracomoquedolacasa', type: 'image', candidates: ['16miracomoquedolacasa.jpg', '16miracomoquedolacasa.jpeg', '16miracomoquedolacasa.png'] },
+        { id: 'n3-mp3-1', level: 'N3', label: 'level 3 pista 1 muchopailas.mp3', type: 'audio', candidates: ['nivel 3/level 3 pista 1 muchopailas.mp3'] },
+        { id: 'n3-mp3-2', level: 'N3', label: 'level 3 pista 2 muchopailas.mp3', type: 'audio', candidates: ['nivel 3/level 3 pista 2 muchopailas.mp3'] },
+        { id: 'n3-spr-rubia', level: 'N3', label: 'rubiaidlesprite.jpg', type: 'image', candidates: ['nivel 3/rubiaidlesprite.jpg'] },
+        { id: 'n3-spr-escudo', level: 'N3', label: 'spriteescudorubia.jpg', type: 'image', candidates: ['nivel 3/spriteescudorubia.jpg'] },
+        { id: 'n3-spr-kamo', level: 'N3', label: 'spritekamoIdle.jpg', type: 'image', candidates: ['nivel 3/spritekamoIdle.jpg'] },
+        { id: 'n3-spr-gaspar', level: 'N3', label: 'spritegasparmiedo.jpg', type: 'image', candidates: ['nivel 3/spritegasparmiedo.jpg'] },
+        { id: 'extra-n3-rubia', level: 'N3', label: 'rubia1.jpg', type: 'image', candidates: ['nivel 3/rubia1.jpg'] },
+        { id: 'extra-n3-escudo', level: 'N3', label: 'escudorubia.jpg', type: 'image', candidates: ['nivel 3/escudorubia.jpg'] },
+        { id: 'extra-n3-kamo', level: 'N3', label: 'kamoasustado.jpg', type: 'image', candidates: ['nivel 3/kamoasustado.jpg'] },
+        { id: 'extra-n3-gaspar', level: 'N3', label: 'gasparmiedo.jpg', type: 'image', candidates: ['nivel 3/gasparmiedo.jpg'] },
+        { id: 'n3-1', level: 'N3', label: '1felicescaminan.jpg', type: 'image', candidates: ['nivel 3/1felicescaminan.jpg'] },
+        { id: 'n3-2', level: 'N3', label: '2felicescaminan.jpg', type: 'image', candidates: ['nivel 3/2felicescaminan.jpg'] },
+        { id: 'n3-3', level: 'N3', label: '3granfelicidad.jpg', type: 'image', candidates: ['nivel 3/3granfelicidad.jpg'] },
+        { id: 'n3-4', level: 'N3', label: '4granabrazo.jpg', type: 'image', candidates: ['nivel 3/4granabrazo.jpg'] },
+        { id: 'n3-5', level: 'N3', label: '5abrazofamilia.jpg', type: 'image', candidates: ['nivel 3/5abrazofamilia.jpg'] },
+        { id: 'n3-6', level: 'N3', label: '6ellasientealgomaloeelcielo.jpg', type: 'image', candidates: ['nivel 3/6ellasientealgomaloeelcielo.jpg'] },
+        { id: 'n3-7', level: 'N3', label: '7ellaseprepara.jpg', type: 'image', candidates: ['nivel 3/7ellaseprepara.jpg'] },
+        { id: 'n3-8', level: 'N3', label: '8ellasseprepara2.jpg', type: 'image', candidates: ['nivel 3/8ellasseprepara2.jpg'] },
+        { id: 'n3-9', level: 'N3', label: '9estoylista.jpg', type: 'image', candidates: ['nivel 3/9estoylista.jpg'] },
+        { id: 'n3-10', level: 'N3', label: '10lrubiafrentea0.jpg', type: 'image', candidates: ['nivel 3/10lrubiafrentea0.jpg'] },
+        { id: 'n3-11', level: 'N3', label: '11rubiafrentea1.jpg', type: 'image', candidates: ['nivel 3/11rubiafrentea1.jpg'] },
+        { id: 'n3-12', level: 'N3', label: '12rubiafrentea2.jpg', type: 'image', candidates: ['nivel 3/12rubiafrentea2.jpg'] },
+        { id: 'n3-13', level: 'N3', label: '13tododestruido.jpg', type: 'image', candidates: ['nivel 3/13tododestruido.jpg'] },
+        { id: 'n3-14', level: 'N3', label: '14vamospalacasa.jpg', type: 'image', candidates: ['nivel 3/14vamospalacasa.jpg'] },
+        { id: 'n3-15', level: 'N3', label: '15ellosentranaedificio.jpg', type: 'image', candidates: ['nivel 3/15ellosentranaedificio.jpg'] },
+        { id: 'n3-16', level: 'N3', label: '16miracomoquedolacasa.jpg', type: 'image', candidates: ['nivel 3/16miracomoquedolacasa.jpg'] },
 
         // Nivel 4: Epílogo
-        { id: 'n4-mp3', level: 'N4', label: 'level 4 pista 1 muchopailas.mp3', type: 'audio', candidates: ['level 4 pista 1 muchopailas.mp3', 'level 4 pista 1 muchopailas.wav', 'level 4 pista 1 muchopailas.ogg'] },
-        { id: 'n4-1', level: 'N4', label: '1nivel4year2600.jpg', type: 'image', candidates: ['1nivel4year2600.jpg', '1nivel4year2600.jpeg', '1nivel4year2600.png'] },
-        { id: 'n4-2', level: 'N4', label: '2nivel4year3223.jpg', type: 'image', candidates: ['2nivel4year3223.jpg', '2nivel4year3223.jpeg', '2nivel4year3223.png'] },
-        { id: 'n4-3', level: 'N4', label: '3inivel4year6666.jpg', type: 'image', candidates: ['3inivel4year6666.jpg', '3nivel4year6666.jpg', '3inivel4year6666.jpeg', '3inivel4year6666.png'] },
-        { id: 'n4-5', level: 'N4', label: '5nivel4year20K.jpg', type: 'image', candidates: ['5nivel4year20K.jpg', '5nivel4year20k.jpg', '5nivel4year20K.jpeg', '5nivel4year20K.png'] },
-        { id: 'n4-6', level: 'N4', label: '6nivel5year100K.jpg', type: 'image', candidates: ['6nivel5year100K.jpg', '6nivel5year100k.jpg', '6nivel4year100K.jpg', '6nivel5year100K.jpeg', '6nivel5year100K.png'] },
-        { id: 'n4-8', level: 'N4', label: '8nivel4year696G', type: 'image', candidates: ['8nivel4year696G.jpg', '8nivel4year696g.jpg', '8nivel4year696G.jpeg', '8nivel4year696G.png'] },
-        { id: 'n4-9', level: 'N4', label: '9nivel4year1000G', type: 'image', candidates: ['9nivel4year1000G.jpg', '9nivel4year1000g.jpg', '9nivel4year1000G.jpeg', '9nivel4year1000G.png'] },
-        { id: 'n4-10', level: 'N4', label: '10nivel4yearunoala900mil', type: 'image', candidates: ['10nivel4yearunoala900mil.jpg', '10nivel4yearunoala900mil.jpeg', '10nivel4yearunoala900mil.png'] },
-        { id: 'n4-11', level: 'N4', label: '11nivel4yearmediononillon', type: 'image', candidates: ['11nivel4yearmediononillon.jpg', '11nivel4yearmediononillon.jpeg', '11nivel4yearmediononillon.png'] },
-        { id: 'n4-12', level: 'N4', label: '12nivel4yearnonillon.jpg', type: 'image', candidates: ['12nivel4yearnonillon.jpg', '12nivel4yearnonillon.jpeg', '12nivel4yearnonillon.png'] },
-        { id: 'n4-13', level: 'N4', label: '13nivel4year6nonillones.jpg', type: 'image', candidates: ['13nivel4year6nonillones.jpg', '13nivel4year6nonillones.jpeg', '13nivel4year6nonillones.png'] },
-        { id: 'n4-14', level: 'N4', label: '14nivel4year69nonillones.jpg', type: 'image', candidates: ['14nivel4year69nonillones.jpg', '14nivel4year69nonillones.jpeg', '14nivel4year69nonillones.png'] }
+        { id: 'n4-mp3', level: 'N4', label: 'level 4 pista 1 muchopailas.mp3', type: 'audio', candidates: ['nivel 4/level 4 pista 1 muchopailas.mp3'] },
+        { id: 'n4-1', level: 'N4', label: '1nivel4year2600.jpg', type: 'image', candidates: ['nivel 4/1nivel4year2600.jpg'] },
+        { id: 'n4-2', level: 'N4', label: '2nivel4year3223.jpg', type: 'image', candidates: ['nivel 4/2nivel4year3223.jpg'] },
+        { id: 'n4-3', level: 'N4', label: '3inivel4year6666.jpg', type: 'image', candidates: ['nivel 4/3inivel4year6666.jpg'] },
+        { id: 'n4-4', level: 'N4', label: '4nivel4year10000.jpg', type: 'image', candidates: ['nivel 4/4nivel4year10000.jpg'] },
+        { id: 'n4-5', level: 'N4', label: '5nivel4year20K.jpg', type: 'image', candidates: ['nivel 4/5nivel4year20K.jpg'] },
+        { id: 'n4-6', level: 'N4', label: '6nivel5year100K.jpg', type: 'image', candidates: ['nivel 4/6nivel5year100K.jpg'] },
+        { id: 'n4-7', level: 'N4', label: '7nivel4year69G.jpg', type: 'image', candidates: ['nivel 4/7nivel4year69G.jpg'] },
+        { id: 'n4-8', level: 'N4', label: '8nivel4year696G.jpg', type: 'image', candidates: ['nivel 4/8nivel4year696G.jpg'] },
+        { id: 'n4-9', level: 'N4', label: '9nivel4year1000G.jpg', type: 'image', candidates: ['nivel 4/9nivel4year1000G.jpg'] },
+        { id: 'n4-10', level: 'N4', label: '10nivel4yearunoala900mil.jpg', type: 'image', candidates: ['nivel 4/10nivel4yearunoala900mil.jpg'] },
+        { id: 'n4-11', level: 'N4', label: '11nivel4yearmediononillon.jpg', type: 'image', candidates: ['nivel 4/11nivel4yearmediononillon.jpg'] },
+        { id: 'n4-12', level: 'N4', label: '12nivel4yearnonillon.jpg', type: 'image', candidates: ['nivel 4/12nivel4yearnonillon.jpg'] },
+        { id: 'n4-13', level: 'N4', label: '13nivel4year6nonillones.jpg', type: 'image', candidates: ['nivel 4/13nivel4year6nonillones.jpg'] },
+        { id: 'n4-14', level: 'N4', label: '14nivel4year69nonillones.jpg', type: 'image', candidates: ['nivel 4/14nivel4year69nonillones.jpg'] },
+        { id: 'extra-n4-mp3-5', level: 'N4', label: 'level 5 pista 1 muchopailas.mp3', type: 'audio', candidates: ['nivel 4/level 5 pista 1 muchopailas.mp3'] }
       ];
 
       const L2_PRE_FIGHT_SCENES = [
@@ -1339,6 +1404,8 @@ hasta que el sol expandido la Tierra devora.
           this.cameraX = 0;
           this.pointerHeld = false;
           this.lastTime = performance.now();
+          this.bootStarted = false;
+          this.bootInterval = null;
 
           this.rainDrops = [];
           this.farSkyscrapers = [];
@@ -1352,7 +1419,6 @@ hasta que el sol expandido la Tierra devora.
           this._handleResize();
           this._renderAssetChecklist();
           this._bindEvents();
-          this._loadFromArchivosFolder();
           requestAnimationFrame((t) => this._loop(t));
         }
 
@@ -1408,40 +1474,77 @@ hasta que el sol expandido la Tierra devora.
           }
         }
 
-        _probeImage(candidates, onFound) {
-          let idx = 0;
-          const tryNext = () => {
-            if (idx >= candidates.length) return;
-            const src = this._archivoUrl(candidates[idx++]);
+        _probeImage(filename, onFound) {
+          const src = this._archivoUrl(filename);
+          return new Promise((resolve, reject) => {
             const probe = new Image();
-            probe.onload = () => onFound(src);
-            probe.onerror = tryNext;
+            let settled = false;
+            const finish = (error) => {
+              if (settled) return;
+              settled = true;
+              clearTimeout(timeoutId);
+              probe.onload = null;
+              probe.onerror = null;
+              if (error) {
+                reject(error);
+                return;
+              }
+              try {
+                onFound(src);
+                resolve();
+              } catch (applyError) {
+                reject(applyError);
+              }
+            };
+            const timeoutId = setTimeout(() => {
+              probe.src = '';
+              finish(new Error(`Tiempo de espera agotado: ${filename}`));
+            }, ASSET_LOAD_TIMEOUT_MS);
+            probe.onload = () => finish();
+            probe.onerror = () => finish(new Error(`No se pudo cargar: ${filename}`));
             probe.src = src;
-          };
-          tryNext();
+          });
         }
 
-        _probeAudio(candidates, onFound) {
-          let idx = 0;
-          const tryNext = () => {
-            if (idx >= candidates.length) return;
-            const src = this._archivoUrl(candidates[idx++]);
+        _probeAudio(filename, onFound) {
+          const src = this._archivoUrl(filename);
+          return new Promise((resolve, reject) => {
             const audio = new Audio();
-            const onReady = () => { cleanup(); onFound(src); };
-            const onErr = () => { cleanup(); tryNext(); };
+            let settled = false;
             const cleanup = () => {
+              clearTimeout(timeoutId);
               audio.removeEventListener('canplaythrough', onReady);
-              audio.removeEventListener('loadedmetadata', onReady);
-              audio.removeEventListener('error', onErr);
+              audio.removeEventListener('error', onError);
             };
+            const finish = (error) => {
+              if (settled) return;
+              settled = true;
+              cleanup();
+              if (error) {
+                reject(error);
+                return;
+              }
+              try {
+                onFound(src);
+                resolve();
+              } catch (applyError) {
+                reject(applyError);
+              }
+            };
+            const onReady = () => finish();
+            const onError = () => finish(new Error(`No se pudo cargar: ${filename}`));
+            const timeoutId = setTimeout(() => {
+              audio.pause();
+              audio.removeAttribute('src');
+              audio.load();
+              finish(new Error(`Tiempo de espera agotado: ${filename}`));
+            }, ASSET_LOAD_TIMEOUT_MS);
             audio.addEventListener('canplaythrough', onReady, { once: true });
-            audio.addEventListener('loadedmetadata', onReady, { once: true });
-            audio.addEventListener('error', onErr, { once: true });
-            audio.preload = 'metadata';
+            audio.addEventListener('error', onError, { once: true });
+            audio.preload = 'auto';
             audio.src = src;
             audio.load();
-          };
-          tryNext();
+          });
         }
 
         _applyAssetUrlByCatalogId(catalogId, url) {
@@ -1513,18 +1616,35 @@ hasta que el sol expandido la Tierra devora.
           }
         }
 
-        _loadFromArchivosFolder() {
-          REQUIRED_ASSET_CATALOG.forEach((item) => {
-            if (item.type === 'audio') {
-              this._probeAudio(item.candidates, (url) => {
-                this._applyAssetUrlByCatalogId(item.id, url);
-              });
-            } else {
-              this._probeImage(item.candidates, (url) => {
-                this._applyAssetUrlByCatalogId(item.id, url);
-              });
-            }
+        _loadFromArchivosFolder(onProgress) {
+          const total = REQUIRED_ASSET_CATALOG.length;
+          let completed = 0;
+          let found = 0;
+          const loads = REQUIRED_ASSET_CATALOG.map((item) => {
+            const filename = item.candidates[0];
+            const onFound = (url) => this._applyAssetUrlByCatalogId(item.id, url);
+            const load = item.type === 'audio'
+              ? this._probeAudio(filename, onFound)
+              : this._probeImage(filename, onFound);
+            return load.then(
+              () => {
+                completed++;
+                found++;
+                if (onProgress) onProgress(item, true, completed, found, total);
+              },
+              (error) => {
+                completed++;
+                if (onProgress) onProgress(item, false, completed, found, total, error);
+                throw error;
+              }
+            );
           });
+
+          return Promise.allSettled(loads).then((results) => ({
+            found,
+            total,
+            failed: results.length - found
+          }));
         }
 
         _handleManualFiles(fileList) {
@@ -1707,6 +1827,13 @@ hasta que el sol expandido la Tierra devora.
 
         _bindEvents() {
           window.addEventListener('resize', () => this._handleResize());
+
+          document.getElementById('btn-boot-system').addEventListener('click', () => {
+            this._startBootSequence();
+          });
+          document.getElementById('btn-open-manual-loader').addEventListener('click', () => {
+            document.getElementById('screen-boot').classList.add('hidden');
+          });
 
           document.getElementById('folder-input').addEventListener('change', (e) => {
             this._handleManualFiles(e.target.files);
@@ -1935,6 +2062,75 @@ hasta que el sol expandido la Tierra devora.
                 }
               }
             }
+          });
+        }
+
+        _startBootSequence() {
+          if (this.bootStarted) return;
+          this.bootStarted = true;
+          this._unlockAudio();
+
+          const bootScreen = document.getElementById('screen-boot');
+          const output = document.getElementById('boot-terminal-output');
+          const status = document.getElementById('boot-status');
+          const startButton = document.getElementById('btn-boot-system');
+          const manualButton = document.getElementById('btn-open-manual-loader');
+          const lines = [];
+          const assetLogLines = [];
+          const renderTerminal = () => {
+            output.textContent = assetLogLines.concat(lines).join('\n');
+            output.scrollTop = output.scrollHeight;
+          };
+          startButton.disabled = true;
+          startButton.textContent = 'CARGANDO...';
+          startButton.classList.add('opacity-60', 'cursor-wait');
+          manualButton.classList.add('hidden');
+          status.textContent = 'BUSCANDO RECURSOS EN ./ARCHIVOS/';
+
+          this.bootInterval = setInterval(() => {
+            for (let i = 0; i < 4; i++) {
+              const address = (0xA0000 + Math.floor(Math.random() * 0x5FFFF)).toString(16).toUpperCase().padStart(6, '0');
+              const code = Array.from({ length: 20 }, () => Math.floor(Math.random() * 16).toString(16).toUpperCase()).join('');
+              const suffix = ['IMG', 'AUD', 'SYS', 'LOAD', 'OK', '0xFF'][Math.floor(Math.random() * 6)];
+              lines.push(`${address}  ${code}  ${suffix}`);
+            }
+            if (lines.length > 24) lines.splice(0, lines.length - 24);
+            renderTerminal();
+          }, 45);
+
+          const minimumTerminalTime = new Promise((resolve) => setTimeout(resolve, 1100));
+          const assetLoad = this._loadFromArchivosFolder((item, loaded, completed, found, total, error) => {
+            const filename = `./archivos/${item.candidates[0]}`;
+            assetLogLines.push(`${loaded ? 'OK' : 'ERROR'}  ${filename}`);
+            if (error) console.warn(`Error al precargar ${filename}:`, error);
+            status.textContent = `VERIFICANDO RECURSOS • ${completed}/${total} • ${found} LOCALIZADOS`;
+            renderTerminal();
+          });
+          Promise.allSettled([assetLoad, minimumTerminalTime]).then(([loadResult]) => {
+            if (loadResult.status === 'rejected') throw loadResult.reason;
+            const result = loadResult.value;
+            if (this.bootInterval) {
+              clearInterval(this.bootInterval);
+              this.bootInterval = null;
+            }
+            const missing = result.failed;
+            status.textContent = missing === 0
+              ? `CARGA COMPLETA • ${result.found}/${result.total} RECURSOS`
+              : `ESCANEO COMPLETO • ${result.found}/${result.total} OK • ${missing} ERROR`;
+            bootScreen.classList.add('boot-shutdown');
+            setTimeout(() => this._startLogoStage(), 420);
+          }).catch((error) => {
+            if (this.bootInterval) {
+              clearInterval(this.bootInterval);
+              this.bootInterval = null;
+            }
+            console.error('No se pudo completar la precarga de ./archivos/.', error);
+            status.textContent = 'ERROR DE CARGA • REVISA LA CONSOLA O USA LAS OPCIONES MANUALES';
+            startButton.disabled = false;
+            startButton.textContent = '[ REINTENTAR CARGA ]';
+            startButton.classList.remove('opacity-60', 'cursor-wait');
+            manualButton.classList.remove('hidden');
+            this.bootStarted = false;
           });
         }
 
@@ -2665,6 +2861,7 @@ hasta que el sol expandido la Tierra devora.
 
         _hideAllScreens() {
           [
+            'screen-boot',
             'screen-loader',
             'screen-logo',
             'screen-intro',
