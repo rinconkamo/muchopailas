@@ -4930,7 +4930,8 @@ hasta que el sol expandido la Tierra devora.
 
           const kamoScreenX = this.kamo.x - this.cameraX;
           const isMoving = Math.abs(this.kamo.targetX - this.kamo.x) > 1.2;
-          this._drawKamo(ctx, kamoScreenX, groundY, this.kamo.facing, isMoving ? this.kamo.walkCycle : 0, this.kamo.sadMode, 'none', 0, this.kamo.stepFrameIndex);
+          const kamoFacing = this.stage === 'walk' ? -this.kamo.facing : this.kamo.facing;
+          this._drawKamo(ctx, kamoScreenX, groundY, kamoFacing, isMoving ? this.kamo.walkCycle : 0, this.kamo.sadMode, 'none', 0, this.kamo.stepFrameIndex);
 
           if (this.reachedBridge) {
             this._drawComicBubble(ctx, kamoScreenX, groundY - 165, 'Solo', time);
