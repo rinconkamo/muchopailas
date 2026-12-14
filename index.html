@@ -18,21 +18,30 @@
     html, body {
       margin: 0;
       padding: 0;
-      width: 100%;
+      width: 100vw;
       height: 100dvh;
       min-height: 100dvh;
       overflow: hidden;
       overscroll-behavior: none;
       touch-action: manipulation;
-      background-color: #03060f;
+      background: #000;
       font-family: 'Inter', sans-serif;
       color: #f8fafc;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
     body {
       position: fixed;
       inset: 0;
+      width: 100vw;
       height: 100dvh;
       -webkit-overflow-scrolling: auto;
+    }
+    img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
     }
     .overflow-y-auto {
       touch-action: pan-y;
@@ -400,7 +409,7 @@
     }
   </style>
 </head>
-<body class="relative w-screen h-[100dvh] overflow-hidden bg-slate-950 text-slate-100">
+<body class="relative w-screen h-[100dvh] overflow-hidden text-slate-100">
 
   <canvas id="game-canvas" class="fixed inset-0 w-full h-full z-0"></canvas>
 
@@ -527,7 +536,7 @@
   </section>
 
   <section id="screen-intro" class="hidden fixed inset-0 z-40 flex items-center justify-center bg-black cursor-pointer overflow-hidden">
-    <img id="intro-img" alt="Portada MuchoPailas fotointro1" class="hidden w-screen h-dvh object-cover" />
+    <img id="intro-img" alt="Portada MuchoPailas fotointro1" class="hidden w-full h-full object-contain" />
     <div id="intro-fallback" class="w-screen h-dvh flex flex-col items-center justify-between p-8 bg-gradient-to-b from-indigo-950 via-slate-900 to-black relative overflow-hidden">
       <div class="absolute inset-0 opacity-30 bg-[radial-gradient(circle_at_50%_30%,#22d3ee,transparent_60%)]"></div>
       <div class="z-10 mt-6 text-center">
@@ -1287,6 +1296,24 @@ hasta que el sol expandido la Tierra devora.
           .normalize('NFD')
           .replace(/[\u0300-\u036f]/g, '')
           .replace(/[^a-z0-9]/g, '');
+      }
+
+      function drawImageContain(ctx, image, areaX, areaY, targetWidth, targetHeight) {
+        const imageWidth = image.naturalWidth || image.width;
+        const imageHeight = image.naturalHeight || image.height;
+        if (!ctx || imageWidth <= 0 || imageHeight <= 0 || targetWidth <= 0 || targetHeight <= 0) return;
+
+        const safeMargin = window.innerWidth < 768
+          ? Math.min(24, targetWidth * 0.04, targetHeight * 0.04)
+          : 0;
+        const availableWidth = Math.max(1, targetWidth - safeMargin * 2);
+        const availableHeight = Math.max(1, targetHeight - safeMargin * 2);
+        const scale = Math.min(availableWidth / imageWidth, availableHeight / imageHeight);
+        const drawWidth = imageWidth * scale;
+        const drawHeight = imageHeight * scale;
+        const drawX = areaX + (targetWidth - drawWidth) / 2;
+        const drawY = areaY + (targetHeight - drawHeight) / 2;
+        ctx.drawImage(image, drawX, drawY, drawWidth, drawHeight);
       }
 
       const REQUIRED_ASSET_CATALOG = [
@@ -2155,7 +2182,7 @@ hasta que el sol expandido la Tierra devora.
 
         _handleResize() {
           const viewport = window.visualViewport;
-          const viewportWidth = viewport ? viewport.width : window.innerWidth;
+          const viewportWidth = window.innerWidth;
           const viewportHeight = viewport ? viewport.height : window.innerHeight;
           this.width = Math.max(1, Math.round(viewportWidth));
           this.height = Math.max(1, Math.round(viewportHeight));
@@ -5630,10 +5657,7 @@ hasta que el sol expandido la Tierra devora.
             if (token !== this.l3.epilogueSceneToken || this.stage !== 'l3_epilogue') return;
             ctx.fillStyle = '#020617';
             ctx.fillRect(0, 0, canvas.width, canvas.height);
-            const scale = Math.min(canvas.width / image.naturalWidth, canvas.height / image.naturalHeight);
-            const drawWidth = image.naturalWidth * scale;
-            const drawHeight = image.naturalHeight * scale;
-            ctx.drawImage(image, (canvas.width - drawWidth) / 2, (canvas.height - drawHeight) / 2, drawWidth, drawHeight);
+            drawImageContain(ctx, image, 0, 0, canvas.width, canvas.height);
           };
 
           drawFallback();
