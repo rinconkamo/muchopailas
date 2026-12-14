@@ -11,15 +11,19 @@
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
       user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
     }
 
     html, body {
       margin: 0;
       padding: 0;
       width: 100%;
-      height: 100%;
+      height: 100dvh;
+      min-height: 100dvh;
       overflow: hidden;
       overscroll-behavior: none;
+      touch-action: manipulation;
       background-color: #03060f;
       font-family: 'Inter', sans-serif;
       color: #f8fafc;
@@ -27,6 +31,7 @@
     body {
       position: fixed;
       inset: 0;
+      height: 100dvh;
       -webkit-overflow-scrolling: auto;
     }
     .overflow-y-auto {
@@ -35,6 +40,10 @@
     }
     #touch-left, #touch-right {
       touch-action: none;
+    }
+    button, label[for] {
+      min-height: 44px;
+      touch-action: manipulation;
     }
     .font-galactic { font-family: 'Orbitron', sans-serif; }
     .font-arcade { font-family: 'Press Start 2P', monospace; }
@@ -325,11 +334,73 @@
       display: block;
       width: 100%;
       height: 100%;
-      touch-action: none;
+      touch-action: manipulation;
+    }
+    #game-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100dvh;
+      object-fit: contain;
+    }
+    #screen-l4-fin {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100dvh;
+      align-items: center;
+      justify-content: center;
+      background: #000;
+      z-index: 99999;
+    }
+    #screen-l4-fin.hidden {
+      display: none;
+    }
+    #screen-l4-fin:not(.hidden) {
+      display: flex;
+    }
+    #l4-final-video {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      background: #000;
+    }
+    .l4-final-action {
+      position: absolute;
+      z-index: 2;
+      left: 50%;
+      max-width: calc(100vw - 2rem);
+      transform: translateX(-50%);
+      border: 1px solid rgba(255, 255, 255, 0.48);
+      border-radius: 0.9rem;
+      padding: 0.9rem 1.25rem;
+      background: rgba(0, 0, 0, 0.82);
+      color: #fff;
+      font: 800 0.9rem 'Orbitron', sans-serif;
+      letter-spacing: 0.06em;
+      text-align: center;
+      text-wrap: balance;
+      box-shadow: 0 0 28px rgba(255, 255, 255, 0.22);
+    }
+    #l4-final-video-play {
+      top: 50%;
+      min-height: 56px;
+      transform: translate(-50%, -50%);
+    }
+    #l4-final-video-sound {
+      top: max(1rem, env(safe-area-inset-top));
+      min-height: 48px;
+    }
+    #l4-final-video-continue {
+      bottom: max(1rem, env(safe-area-inset-bottom));
+      min-height: 48px;
     }
   </style>
 </head>
-<body class="relative w-screen h-screen overflow-hidden bg-slate-950 text-slate-100">
+<body class="relative w-screen h-[100dvh] overflow-hidden bg-slate-950 text-slate-100">
 
   <canvas id="game-canvas" class="fixed inset-0 w-full h-full z-0"></canvas>
 
@@ -1177,27 +1248,11 @@ hasta que el sol expandido la Tierra devora.
     </div>
   </section>
 
-  <section id="screen-l4-fin" class="hidden fixed inset-0 z-40 flex items-center justify-center p-4 sm:p-8 bg-black overflow-y-auto">
-    <div class="relative w-full max-w-5xl aspect-video rounded-2xl overflow-hidden border-2 border-amber-400/60 bg-black flex flex-col items-center justify-center p-6 text-center gap-7 shadow-2xl">
-      <div class="crt-scanlines pointer-events-none absolute inset-0"></div>
-
-      <h2 class="fin-reveal text-6xl sm:text-9xl font-arcade font-black text-transparent bg-clip-text bg-gradient-to-b from-white via-amber-200 to-rose-400 tracking-widest drop-shadow-[0_0_35px_rgba(251,191,36,0.85)]">
-        FIN
-      </h2>
-
-      <p class="text-xs sm:text-sm font-galactic text-slate-400 tracking-widest uppercase">
-        MuchoPailas • By Kamo Rincón • Niveles 1, 2, 3 y 4 Completados
-      </p>
-
-      <div class="flex flex-wrap justify-center gap-3 z-10">
-        <button id="btn-replay-level4" type="button" class="btn-arcade cursor-pointer px-7 py-3.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-amber-400/70 text-amber-200 font-galactic font-bold text-xs">
-          🔄 REPETIR NIVEL 4 "EPÍLOGO"
-        </button>
-        <button id="btn-fin-restart-n1" type="button" class="btn-arcade cursor-pointer px-7 py-3.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-cyan-400/70 text-cyan-200 font-galactic font-bold text-xs">
-          ↻ JUGAR DESDE EL NIVEL 1
-        </button>
-      </div>
-    </div>
+  <section id="screen-l4-fin" class="hidden" aria-label="Video final del Nivel 4">
+    <video id="l4-final-video" src="./archivos/MuchoPailas%20Assets/Fotos/nivel%204/COROfinalmuchapailas.mp4" preload="auto" playsinline webkit-playsinline style="width: 100%; height: 100%; object-fit: contain;" aria-label="Video final de MuchoPailas"></video>
+    <button id="l4-final-video-sound" type="button" class="l4-final-action hidden">🔊 ACTIVAR SONIDO</button>
+    <button id="l4-final-video-play" type="button" class="l4-final-action hidden">▶ REPRODUCIR FINAL</button>
+    <button id="l4-final-video-continue" type="button" class="l4-final-action hidden">CONTINUAR</button>
   </section>
 
   <aside id="qa-debug-overlay" class="hidden fixed right-3 top-3 z-[100] w-[min(22rem,calc(100vw-1.5rem))] rounded-xl border border-cyan-400/70 bg-slate-950/95 p-4 text-cyan-100 shadow-[0_0_24px_rgba(34,211,238,0.28)] backdrop-blur-md" aria-label="Panel de testeo rápido">
@@ -1649,6 +1704,8 @@ hasta que el sol expandido la Tierra devora.
           this.cameraX = 0;
           this.pointerHeld = false;
           this.lastTime = performance.now();
+          this.renderLoopId = null;
+          this.renderLoopStopped = false;
           this.bootStarted = false;
           this.bootComplete = false;
           this.bootLaunchScheduled = false;
@@ -1677,7 +1734,7 @@ hasta que el sol expandido la Tierra devora.
           this._renderAssetChecklist();
           this._bindEvents();
           this._startBootCountdown();
-          requestAnimationFrame((t) => this._loop(t));
+          this.renderLoopId = requestAnimationFrame((t) => this._loop(t));
         }
 
         // =====================================================================
@@ -2098,8 +2155,10 @@ hasta que el sol expandido la Tierra devora.
 
         _handleResize() {
           const viewport = window.visualViewport;
-          this.width = Math.round(viewport ? viewport.width : window.innerWidth);
-          this.height = Math.round(viewport ? viewport.height : window.innerHeight);
+          const viewportWidth = viewport ? viewport.width : window.innerWidth;
+          const viewportHeight = viewport ? viewport.height : window.innerHeight;
+          this.width = Math.max(1, Math.round(viewportWidth));
+          this.height = Math.max(1, Math.round(viewportHeight));
           const isMobile = window.matchMedia('(pointer: coarse)').matches || navigator.maxTouchPoints > 0;
           const maxPixelRatio = isMobile ? 1.5 : 2;
           this.pixelRatio = Math.min(window.devicePixelRatio || 1, maxPixelRatio);
@@ -2173,6 +2232,66 @@ hasta que el sol expandido la Tierra devora.
         }
 
         _bindEvents() {
+          const bindFastAction = (element, handler) => {
+            let suppressClick = false;
+            let clearSuppressionTimer = null;
+            const suppressNextClick = () => {
+              suppressClick = true;
+              if (clearSuppressionTimer) clearTimeout(clearSuppressionTimer);
+              clearSuppressionTimer = setTimeout(() => {
+                suppressClick = false;
+                clearSuppressionTimer = null;
+              }, 800);
+            };
+            const onPointerDown = (event) => {
+              if (event.pointerType !== 'touch' && event.pointerType !== 'pen') return;
+              if (!event.isPrimary || element.disabled) return;
+              suppressNextClick();
+              handler(event);
+            };
+            element.addEventListener('pointerdown', onPointerDown);
+            element.addEventListener('click', (event) => {
+              if (event.detail > 0 && suppressClick) {
+                suppressClick = false;
+                if (clearSuppressionTimer) clearTimeout(clearSuppressionTimer);
+                clearSuppressionTimer = null;
+                event.preventDefault();
+                event.stopImmediatePropagation();
+                return;
+              }
+              suppressClick = false;
+              if (clearSuppressionTimer) clearTimeout(clearSuppressionTimer);
+              clearSuppressionTimer = null;
+              handler(event);
+            });
+            if (!window.PointerEvent) {
+              element.addEventListener('touchstart', (event) => {
+                if (element.disabled) return;
+                suppressNextClick();
+                event.preventDefault();
+                handler(event);
+              }, { passive: false });
+            }
+          };
+
+          let mobileAudioUnlocked = false;
+          const unlockMediaOnFirstPointer = () => {
+            if (mobileAudioUnlocked) return;
+            mobileAudioUnlocked = true;
+            this._unlockAudio();
+            if (window.speechSynthesis && typeof window.speechSynthesis.resume === 'function') {
+              try {
+                window.speechSynthesis.resume();
+              } catch (error) {
+                console.warn('No se pudo reanudar la voz en off desde la primera interacción.', error);
+              }
+            }
+          };
+          window.addEventListener('pointerdown', unlockMediaOnFirstPointer, { once: true, capture: true, passive: true });
+          if (!window.PointerEvent) {
+            document.addEventListener('touchstart', unlockMediaOnFirstPointer, { once: true, capture: true, passive: true });
+          }
+
           window.addEventListener('resize', () => this._handleResize());
           window.addEventListener('orientationchange', () => {
             setTimeout(() => this._handleResize(), 150);
@@ -2181,9 +2300,9 @@ hasta que el sol expandido la Tierra devora.
             window.visualViewport.addEventListener('resize', () => this._handleResize());
           }
 
-          document.getElementById('qa-debug-close').addEventListener('click', () => this._toggleQaDebugPanel(false));
+          bindFastAction(document.getElementById('qa-debug-close'), () => this._toggleQaDebugPanel(false));
           document.querySelectorAll('[data-qa-level]').forEach((button) => {
-            button.addEventListener('click', () => this._jumpToQaLevel(button.getAttribute('data-qa-level')));
+            bindFastAction(button, () => this._jumpToQaLevel(button.getAttribute('data-qa-level')));
           });
           window.addEventListener('pointerdown', (event) => {
             if (event.pointerType !== 'touch' || !document.getElementById('qa-debug-overlay').classList.contains('hidden')) return;
@@ -2206,16 +2325,16 @@ hasta que el sol expandido la Tierra devora.
           }, { passive: true });
 
           document.querySelectorAll('.boot-start-button').forEach((button) => {
-            button.addEventListener('click', () => this._startBootSequence());
+            bindFastAction(button, () => this._startBootSequence());
           });
           const openManualLoader = () => {
             this._stopBootCountdown();
             this._stopBootMatrix();
             document.getElementById('screen-boot').classList.add('hidden');
           };
-          document.getElementById('btn-open-manual-loader').addEventListener('click', openManualLoader);
-          document.getElementById('btn-open-manual-loader-matrix').addEventListener('click', openManualLoader);
-          document.getElementById('btn-boot-launch').addEventListener('click', () => {
+          bindFastAction(document.getElementById('btn-open-manual-loader'), openManualLoader);
+          bindFastAction(document.getElementById('btn-open-manual-loader-matrix'), openManualLoader);
+          bindFastAction(document.getElementById('btn-boot-launch'), () => {
             this._launchGameAfterBoot();
           });
 
@@ -2227,7 +2346,7 @@ hasta que el sol expandido la Tierra devora.
           });
 
           // Nivel 1 Módulo 1
-          document.getElementById('btn-start-compiled').addEventListener('click', () => {
+          bindFastAction(document.getElementById('btn-start-compiled'), () => {
             this._unlockAudio();
             this._startLogoStage();
           });
@@ -2243,7 +2362,7 @@ hasta que el sol expandido la Tierra devora.
             this._unlockAudio();
             this._insertCoinAndStartWalk();
           });
-          document.getElementById('btn-start-walk').addEventListener('click', () => {
+          bindFastAction(document.getElementById('btn-start-walk'), () => {
             if (this.stage !== 'walk_instructions') return;
             document.getElementById('screen-walk-instructions').classList.add('hidden');
             this._startWalkPhase();
@@ -2251,7 +2370,7 @@ hasta que el sol expandido la Tierra devora.
 
           // Galería Nivel 1
           document.getElementById('screen-gallery').addEventListener('click', () => this._nextSlide());
-          document.getElementById('btn-repeat-voice').addEventListener('click', (e) => {
+          bindFastAction(document.getElementById('btn-repeat-voice'), (e) => {
             e.stopPropagation();
             const current = this.activeSlides[this.slideIndex];
             if (current) this._speakSpanish(current.caption);
@@ -2259,37 +2378,37 @@ hasta que el sol expandido la Tierra devora.
 
           // Combate Nivel 1
           document.querySelectorAll('.weapon-btn').forEach((btn) => {
-            btn.addEventListener('click', () => {
+            bindFastAction(btn, () => {
               this._startBattle(btn.getAttribute('data-weapon') || 'ambos');
             });
           });
 
           // Resumen Nivel 1 -> Nivel 2
-          document.getElementById('btn-retry-l1').addEventListener('click', () => this._resetCompiledLevel1());
-          document.getElementById('btn-goto-l2').addEventListener('click', () => {
+          bindFastAction(document.getElementById('btn-retry-l1'), () => this._resetCompiledLevel1());
+          bindFastAction(document.getElementById('btn-goto-l2'), () => {
             this.n1CompletedScore = this.score;
             this._startLevel2(this.score);
           });
 
           // Nivel 2
-          document.getElementById('btn-l2-story-next').addEventListener('click', () => this._advanceL2StoryScene());
-          document.getElementById('btn-l2-story-prev').addEventListener('click', () => this._prevL2StoryScene());
+          bindFastAction(document.getElementById('btn-l2-story-next'), () => this._advanceL2StoryScene());
+          bindFastAction(document.getElementById('btn-l2-story-prev'), () => this._prevL2StoryScene());
           document.querySelectorAll('.l2-weapon-choice-btn').forEach((btn) => {
-            btn.addEventListener('click', () => {
+            bindFastAction(btn, () => {
               this._startL2StreetFight(btn.getAttribute('data-l2-weapon') || 'Ambas');
             });
           });
-          document.getElementById('btn-l2-purr').addEventListener('click', () => this._triggerL2HypnoticPurr());
-          document.getElementById('btn-l2-claw-attack').addEventListener('click', () => this._triggerL2ClawAttack());
+          bindFastAction(document.getElementById('btn-l2-purr'), () => this._triggerL2HypnoticPurr());
+          bindFastAction(document.getElementById('btn-l2-claw-attack'), () => this._triggerL2ClawAttack());
 
           // Resumen Nivel 2 -> Nivel 3
-          document.getElementById('btn-goto-l3').addEventListener('click', () => {
+          bindFastAction(document.getElementById('btn-goto-l3'), () => {
             this._startLevel3();
           });
-          document.getElementById('btn-l2-replay').addEventListener('click', () => {
+          bindFastAction(document.getElementById('btn-l2-replay'), () => {
             this._startLevel2(this.n1CompletedScore);
           });
-          document.getElementById('btn-back-to-start').addEventListener('click', () => this._resetCompiledLevel1());
+          bindFastAction(document.getElementById('btn-back-to-start'), () => this._resetCompiledLevel1());
 
           // Nivel 3
           document.getElementById('screen-l3-intro-black').addEventListener('click', (e) => {
@@ -2298,7 +2417,7 @@ hasta que el sol expandido la Tierra devora.
               this._triggerL3MissileDescent();
             }
           });
-          document.getElementById('btn-l3-intro-continue').addEventListener('click', (e) => {
+          bindFastAction(document.getElementById('btn-l3-intro-continue'), (e) => {
             e.stopPropagation();
             this._clearL3IntroTimers();
             this._stopL3DarkDiscoMystery();
@@ -2310,7 +2429,7 @@ hasta que el sol expandido la Tierra devora.
           });
 
           document.querySelectorAll('.l3-kamo-wpn-btn').forEach((btn) => {
-            btn.addEventListener('click', () => {
+            bindFastAction(btn, () => {
               document.querySelectorAll('.l3-kamo-wpn-btn').forEach((b) => {
                 b.classList.remove('border-cyan-400', 'bg-slate-800', 'ring-2', 'ring-cyan-400');
               });
@@ -2322,7 +2441,7 @@ hasta que el sol expandido la Tierra devora.
           });
 
           document.querySelectorAll('.l3-gaspar-wpn-btn').forEach((btn) => {
-            btn.addEventListener('click', () => {
+            bindFastAction(btn, () => {
               document.querySelectorAll('.l3-gaspar-wpn-btn').forEach((b) => {
                 b.classList.remove('border-amber-400', 'bg-slate-800', 'ring-2', 'ring-amber-400');
               });
@@ -2333,35 +2452,53 @@ hasta que el sol expandido la Tierra devora.
             });
           });
 
-          document.getElementById('btn-l3-ready-fight-gaspar').addEventListener('click', () => {
+          bindFastAction(document.getElementById('btn-l3-ready-fight-gaspar'), () => {
             if (!this.l3.selectedKamoWeapon || !this.l3.selectedGasparWeapon) return;
             this._openL3BogotaDefenseScene();
           });
 
-          document.getElementById('btn-l3-start-missile-wave').addEventListener('click', () => this._startL3BogotaMissileWave());
-          document.getElementById('btn-l3-protect-shield').addEventListener('click', () => this._activateL3RubiaShield());
+          bindFastAction(document.getElementById('btn-l3-start-missile-wave'), () => this._startL3BogotaMissileWave());
+          bindFastAction(document.getElementById('btn-l3-protect-shield'), () => this._activateL3RubiaShield());
 
-          document.getElementById('btn-goto-l4').addEventListener('click', (e) => {
+          bindFastAction(document.getElementById('btn-goto-l4'), (e) => {
             e.stopPropagation();
             this._startLevel4Epilogue();
           });
 
-          document.getElementById('btn-l3-restart-only').addEventListener('click', (e) => {
+          bindFastAction(document.getElementById('btn-l3-restart-only'), (e) => {
             e.stopPropagation();
             this._startLevel3();
           });
-          document.getElementById('btn-all-restart-n1').addEventListener('click', (e) => {
+          bindFastAction(document.getElementById('btn-all-restart-n1'), (e) => {
             e.stopPropagation();
             this._resetCompiledLevel1();
           });
 
-          // Nivel 4 controles
-          document.getElementById('btn-replay-level4').addEventListener('click', () => {
-            this._startLevel4Epilogue();
+          const finalVideo = document.getElementById('l4-final-video');
+          const activateSoundButton = document.getElementById('l4-final-video-sound');
+          const playFinalButton = document.getElementById('l4-final-video-play');
+          const continueButton = document.getElementById('l4-final-video-continue');
+          finalVideo.addEventListener('ended', () => {
+            window.location.href = 'https://youtu.be/LrwQzdrXMj4';
           });
-          document.getElementById('btn-fin-restart-n1').addEventListener('click', () => {
-            this._resetCompiledLevel1();
+          finalVideo.addEventListener('error', () => {
+            playFinalButton.classList.add('hidden');
+            activateSoundButton.classList.add('hidden');
+            continueButton.classList.remove('hidden');
           });
+          bindFastAction(playFinalButton, () => this._attemptL4FinalPlayback(true));
+          bindFastAction(activateSoundButton, () => {
+            finalVideo.muted = false;
+            finalVideo.volume = 1.0;
+            const playback = finalVideo.play();
+            Promise.resolve(playback).then(() => {
+              activateSoundButton.classList.add('hidden');
+            }).catch(() => {
+              finalVideo.muted = true;
+              activateSoundButton.classList.remove('hidden');
+            });
+          });
+          bindFastAction(continueButton, () => { window.location.href = 'https://youtu.be/LrwQzdrXMj4'; });
 
           const handleActionTap = (e) => {
             if (e) e.preventDefault();
@@ -5779,9 +5916,86 @@ hasta que el sol expandido la Tierra devora.
         _showLevel4FinScreen() {
           this._clearL4Timers();
           this._stopAllAudio();
+          this._stopRenderLoop();
           this._hideAllScreens();
           this.stage = 'l4_fin';
           document.getElementById('screen-l4-fin').classList.remove('hidden');
+          this._startL4FinalVideo();
+        }
+
+        _stopRenderLoop() {
+          this.renderLoopStopped = true;
+          if (this.renderLoopId !== null) {
+            cancelAnimationFrame(this.renderLoopId);
+            this.renderLoopId = null;
+          }
+        }
+
+        _startL4FinalVideo() {
+          const video = document.getElementById('l4-final-video');
+          const soundButton = document.getElementById('l4-final-video-sound');
+          const playButton = document.getElementById('l4-final-video-play');
+          const continueButton = document.getElementById('l4-final-video-continue');
+          video.pause();
+          video.currentTime = 0;
+          video.autoplay = true;
+          video.setAttribute('autoplay', '');
+          video.muted = false;
+          video.volume = 1.0;
+          soundButton.classList.add('hidden');
+          playButton.classList.add('hidden');
+          continueButton.classList.add('hidden');
+          video.load();
+          this._attemptL4FinalPlayback(true);
+        }
+
+        _attemptL4FinalPlayback(allowMutedFallback) {
+          const video = document.getElementById('l4-final-video');
+          const soundButton = document.getElementById('l4-final-video-sound');
+          const playButton = document.getElementById('l4-final-video-play');
+          const continueButton = document.getElementById('l4-final-video-continue');
+          video.muted = false;
+          video.volume = 1.0;
+
+          let playback;
+          try {
+            playback = video.play();
+          } catch (error) {
+            playback = Promise.reject(error);
+          }
+          Promise.resolve(playback).then(() => {
+            playButton.classList.add('hidden');
+            soundButton.classList.add('hidden');
+          }).catch(() => {
+            if (video.error) {
+              playButton.classList.add('hidden');
+              soundButton.classList.add('hidden');
+              continueButton.classList.remove('hidden');
+              return;
+            }
+            if (allowMutedFallback) {
+              video.muted = true;
+              let mutedPlayback;
+              try {
+                mutedPlayback = video.play();
+              } catch (error) {
+                mutedPlayback = Promise.reject(error);
+              }
+              Promise.resolve(mutedPlayback).then(() => {
+                playButton.classList.add('hidden');
+                soundButton.classList.remove('hidden');
+              }).catch(() => {
+                if (video.error) {
+                  continueButton.classList.remove('hidden');
+                  return;
+                }
+                playButton.classList.remove('hidden');
+              });
+              return;
+            }
+            if (video.muted) soundButton.classList.remove('hidden');
+            else playButton.classList.remove('hidden');
+          });
         }
 
         // =====================================================================
@@ -6531,6 +6745,8 @@ hasta que el sol expandido la Tierra devora.
         }
 
         _loop(now) {
+          this.renderLoopId = null;
+          if (this.renderLoopStopped) return;
           const dt = Math.min(0.05, (now - this.lastTime) / 1000);
           this.lastTime = now;
           this.fpsFrameCount++;
@@ -6544,8 +6760,11 @@ hasta que el sol expandido la Tierra devora.
             }
           }
           this._update(dt);
+          if (this.renderLoopStopped || this.stage === 'l4_fin') return;
           this._render();
-          requestAnimationFrame((t) => this._loop(t));
+          if (!this.renderLoopStopped && this.stage !== 'l4_fin') {
+            this.renderLoopId = requestAnimationFrame((t) => this._loop(t));
+          }
         }
 
         _update(dt) {
