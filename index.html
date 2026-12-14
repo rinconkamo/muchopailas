@@ -1277,7 +1277,7 @@ hasta que el sol expandido la Tierra devora.
     (function () {
       'use strict';
 
-      const ARCHIVOS_DIR = './archivos/MuchoPialas Assets/Fotos/';
+      const ARCHIVOS_DIR = './archivos/MuchoPailas%20Assets/Fotos/';
       const ASSET_LOAD_TIMEOUT_MS = 15000;
 
       function normalizeKey(str) {
@@ -1816,7 +1816,7 @@ hasta que el sol expandido la Tierra devora.
               finish(new Error(`Tiempo de espera agotado: ${filename}`));
             }, ASSET_LOAD_TIMEOUT_MS);
             probe.onload = () => finish();
-            probe.onerror = () => finish(new Error(`No se pudo cargar: ${filename}`));
+            probe.onerror = () => finish(new Error(`No se pudo cargar: ${src}`));
             probe.src = src;
           });
         }
@@ -1847,12 +1847,12 @@ hasta que el sol expandido la Tierra devora.
               }
             };
             const onReady = () => finish();
-            const onError = () => finish(new Error(`No se pudo cargar: ${filename}`));
+            const onError = () => finish(new Error(`No se pudo cargar: ${src}`));
             const timeoutId = setTimeout(() => {
               audio.pause();
               audio.removeAttribute('src');
               audio.load();
-              finish(new Error(`Tiempo de espera agotado: ${filename}`));
+              finish(new Error(`Tiempo de espera agotado: ${src}`));
             }, ASSET_LOAD_TIMEOUT_MS);
             audio.addEventListener('canplaythrough', onReady, { once: true });
             audio.addEventListener('error', onError, { once: true });
@@ -2671,7 +2671,7 @@ hasta que el sol expandido la Tierra devora.
 
           const minimumTerminalTime = new Promise((resolve) => setTimeout(resolve, 1100));
           const assetLoad = this._loadFromArchivosFolder((item, loaded, completed, found, total, error) => {
-            const filename = `./archivos/${item.candidates[0]}`;
+            const filename = this._archivoUrl(item.candidates[0]);
             assetLogEntries.push({ text: `${loaded ? 'OK' : 'ERROR'}  ${filename}`, failed: !loaded });
             if (error) console.warn(`Error al precargar ${filename}:`, error);
             status.textContent = `VERIFICANDO RECURSOS • ${completed}/${total} • ${found} LOCALIZADOS`;
