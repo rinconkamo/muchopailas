@@ -3,6 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
   <title>MuchoPailas — Compilado Oficial Niveles 1, 2, 3 y 4</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Orbitron:wght@600;800;900&family=Press+Start+2P&display=swap" rel="stylesheet" />
@@ -1286,6 +1289,11 @@ hasta que el sol expandido la Tierra devora.
     (function () {
       'use strict';
 
+      window.failedAssets = [];
+      const recordFailedAsset = (src) => {
+        if (!window.failedAssets.includes(src)) window.failedAssets.push(src);
+      };
+
       const ARCHIVOS_DIR = './archivos/MuchoPailas%20Assets/Fotos/';
       const ASSET_LOAD_TIMEOUT_MS = 15000;
 
@@ -1503,6 +1511,7 @@ hasta que el sol expandido la Tierra devora.
 
           this.stage = 'loader';
 
+          this.assetLoadState = 'idle';
           this.catalogStatus = {};
           REQUIRED_ASSET_CATALOG.forEach((item) => {
             this.catalogStatus[item.id] = false;
@@ -1785,14 +1794,19 @@ hasta que el sol expandido la Tierra devora.
           if (!grid || !alertBox || !badge) return;
 
           let foundTotal = 0;
+          let pendingTotal = 0;
           const missingList = [];
           let html = '';
 
           REQUIRED_ASSET_CATALOG.forEach((item) => {
             const ok = Boolean(this.catalogStatus[item.id]);
+            const failed = window.failedAssets.includes(this._archivoUrl(item.candidates[0]));
             if (ok) {
               foundTotal++;
               html += `<div class="px-2 py-1 rounded bg-emerald-950/80 border border-emerald-500/40 text-emerald-200 truncate" title="${item.label}">✅ [${item.level}] ${item.label}</div>`;
+            } else if (this.assetLoadState !== 'complete' && !failed) {
+              pendingTotal++;
+              html += `<div class="px-2 py-1 rounded bg-amber-950/60 border border-amber-500/30 text-amber-200 truncate" title="Pendiente de verificar: ${item.label}">⏳ [${item.level}] ${item.label}</div>`;
             } else {
               missingList.push(`[${item.level}] ${item.label}`);
               html += `<div class="px-2 py-1 rounded bg-rose-950/60 border border-rose-500/35 text-rose-300 truncate" title="Falta: ${item.label}">❌ [${item.level}] ${item.label}</div>`;
@@ -1802,6 +1816,34 @@ hasta que el sol expandido la Tierra devora.
           grid.innerHTML = html;
 
           const totalExpected = REQUIRED_ASSET_CATALOG.length;
+          if (this.assetLoadState !== 'complete') {
+            badge.textContent = this.assetLoadState === 'loading'
+              ? `Cargando ${foundTotal} / ${totalExpected}`
+              : `Pendientes ${pendingTotal}`;
+            badge.className = 'px-2.5 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/50 text-amber-300 text-[11px] font-bold';
+            if (missingList.length === 0) {
+              alertBox.classList.add('hidden');
+            } else {
+              alertBox.classList.remove('hidden');
+              alertBox.innerHTML = `<strong class="text-rose-300">Fallos de carga detectados:</strong> ${missingList.join(' • ')}`;
+              const failedPaths = window.failedAssets.slice(0, 3);
+              if (failedPaths.length > 0) {
+                const diagnostic = document.createElement('small');
+                diagnostic.className = 'block mt-1 break-all text-rose-100/80';
+                diagnostic.textContent = `Rutas fallidas: ${failedPaths.join(' • ')}`;
+                alertBox.appendChild(diagnostic);
+              }
+            }
+            if (statusEl) {
+              statusEl.textContent = this.assetLoadState === 'loading'
+                ? `${foundTotal} cargados • ${pendingTotal} pendientes • ${missingList.length} fallidos`
+                : foundTotal > 0
+                  ? `${foundTotal} cargados • ${pendingTotal} pendientes`
+                  : 'Esperando verificación de ./archivos/';
+            }
+            return;
+          }
+
           if (missingList.length === 0) {
             badge.textContent = `✓ ${foundTotal} / ${totalExpected} completos`;
             badge.className = 'px-2.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400 text-emerald-200 text-[11px] font-bold';
@@ -1812,6 +1854,13 @@ hasta que el sol expandido la Tierra devora.
             badge.className = 'px-2.5 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/50 text-amber-300 text-[11px] font-bold';
             alertBox.classList.remove('hidden');
             alertBox.innerHTML = `<strong class="text-rose-300">Archivos faltantes por buscar o cargar:</strong> ${missingList.join(' • ')}`;
+            const failedPaths = window.failedAssets.slice(0, 3);
+            if (failedPaths.length > 0) {
+              const diagnostic = document.createElement('small');
+              diagnostic.className = 'block mt-1 break-all text-rose-100/80';
+              diagnostic.textContent = `Rutas fallidas: ${failedPaths.join(' • ')}`;
+              alertBox.appendChild(diagnostic);
+            }
             if (statusEl) statusEl.textContent = `${foundTotal} cargados • ${missingList.length} pendientes`;
           }
         }
@@ -1839,11 +1888,15 @@ hasta que el sol expandido la Tierra devora.
               }
             };
             const timeoutId = setTimeout(() => {
+              recordFailedAsset(src);
+              finish(new Error(`Tiempo de espera agotado: ${src}`));
               probe.src = '';
-              finish(new Error(`Tiempo de espera agotado: ${filename}`));
             }, ASSET_LOAD_TIMEOUT_MS);
             probe.onload = () => finish();
-            probe.onerror = () => finish(new Error(`No se pudo cargar: ${src}`));
+            probe.onerror = () => {
+              recordFailedAsset(src);
+              finish(new Error(`No se pudo cargar: ${src}`));
+            };
             probe.src = src;
           });
         }
@@ -1856,7 +1909,7 @@ hasta que el sol expandido la Tierra devora.
             const cleanup = () => {
               clearTimeout(timeoutId);
               audio.removeEventListener('canplaythrough', onReady);
-              audio.removeEventListener('error', onError);
+              audio.onerror = null;
             };
             const finish = (error) => {
               if (settled) return;
@@ -1874,15 +1927,19 @@ hasta que el sol expandido la Tierra devora.
               }
             };
             const onReady = () => finish();
-            const onError = () => finish(new Error(`No se pudo cargar: ${src}`));
+            const onError = () => {
+              recordFailedAsset(src);
+              finish(new Error(`No se pudo cargar: ${src}`));
+            };
             const timeoutId = setTimeout(() => {
+              recordFailedAsset(src);
+              finish(new Error(`Tiempo de espera agotado: ${src}`));
               audio.pause();
               audio.removeAttribute('src');
               audio.load();
-              finish(new Error(`Tiempo de espera agotado: ${src}`));
             }, ASSET_LOAD_TIMEOUT_MS);
             audio.addEventListener('canplaythrough', onReady, { once: true });
-            audio.addEventListener('error', onError, { once: true });
+            audio.onerror = onError;
             audio.preload = 'auto';
             audio.src = src;
             audio.load();
@@ -1960,6 +2017,9 @@ hasta que el sol expandido la Tierra devora.
         }
 
         _loadFromArchivosFolder(onProgress) {
+          window.failedAssets.length = 0;
+          this.assetLoadState = 'loading';
+          this._renderAssetChecklist();
           const total = REQUIRED_ASSET_CATALOG.length;
           let completed = 0;
           let found = 0;
@@ -1983,11 +2043,15 @@ hasta que el sol expandido la Tierra devora.
             );
           });
 
-          return Promise.allSettled(loads).then((results) => ({
-            found,
-            total,
-            failed: results.length - found
-          }));
+          return Promise.allSettled(loads).then((results) => {
+            this.assetLoadState = 'complete';
+            this._renderAssetChecklist();
+            return {
+              found,
+              total,
+              failed: results.length - found
+            };
+          });
         }
 
         _handleManualFiles(fileList) {
@@ -2700,7 +2764,10 @@ hasta que el sol expandido la Tierra devora.
           const assetLoad = this._loadFromArchivosFolder((item, loaded, completed, found, total, error) => {
             const filename = this._archivoUrl(item.candidates[0]);
             assetLogEntries.push({ text: `${loaded ? 'OK' : 'ERROR'}  ${filename}`, failed: !loaded });
-            if (error) console.warn(`Error al precargar ${filename}:`, error);
+            if (error) {
+              console.warn(`Error al precargar ${filename}:`, error);
+              this._renderAssetChecklist();
+            }
             status.textContent = `VERIFICANDO RECURSOS • ${completed}/${total} • ${found} LOCALIZADOS`;
             renderTerminal();
           });
