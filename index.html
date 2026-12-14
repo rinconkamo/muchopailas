@@ -38,6 +38,19 @@
     }
     .font-galactic { font-family: 'Orbitron', sans-serif; }
     .font-arcade { font-family: 'Press Start 2P', monospace; }
+    .logo-main-title {
+      font-size: 3.15rem;
+    }
+    .logo-countdown {
+      font-size: clamp(5rem, 15vw, 10rem);
+      line-height: 0.95;
+    }
+    @media (min-width: 640px) {
+      .logo-main-title { font-size: 5.25rem; }
+    }
+    @media (min-width: 768px) {
+      .logo-main-title { font-size: 6.3rem; }
+    }
 
     @keyframes groumpingSpring {
       0%   { transform: scale(0.15) rotate(-10deg); opacity: 0; filter: blur(10px); }
@@ -206,10 +219,10 @@
     }
     #boot-matrix-view {
       background:
-        radial-gradient(ellipse at 50% 52%, rgba(7, 45, 24, 0.25), transparent 58%),
-        #020805;
-      color: #b7ffc2;
-      text-shadow: 0 0 12px rgba(34, 255, 88, 0.62);
+        radial-gradient(ellipse at 50% 52%, rgba(153, 0, 0, 0.3), transparent 58%),
+        #080000;
+      color: #ffb3b3;
+      text-shadow: 0 0 12px rgba(255, 26, 26, 0.72);
     }
     #boot-matrix-canvas {
       position: absolute;
@@ -219,25 +232,25 @@
       opacity: 0.88;
     }
     .boot-launch-panel {
-      border: 1px solid rgba(89, 255, 120, 0.58);
-      background: rgba(1, 12, 5, 0.82);
-      box-shadow: 0 0 42px rgba(34, 197, 94, 0.2), inset 0 0 30px rgba(34, 197, 94, 0.08);
+      border: 1px solid rgba(255, 26, 26, 0.72);
+      background: rgba(20, 0, 0, 0.88);
+      box-shadow: 0 0 42px rgba(153, 0, 0, 0.42), inset 0 0 30px rgba(255, 26, 26, 0.12);
       backdrop-filter: blur(8px);
     }
     .boot-launch-title {
-      color: #d7ffe0;
-      text-shadow: 0 0 10px rgba(74, 255, 113, 0.95), 0 0 32px rgba(34, 197, 94, 0.7);
+      color: #ffe5e5;
+      text-shadow: 0 0 10px rgba(255, 26, 26, 0.95), 0 0 32px rgba(153, 0, 0, 0.8);
     }
     .boot-launch-button {
-      border: 1px solid #86efac;
-      background: linear-gradient(110deg, #064e3b, #14532d 48%, #052e16);
-      box-shadow: 0 0 22px rgba(34, 197, 94, 0.42), inset 0 0 14px rgba(134, 239, 172, 0.12);
+      border: 1px solid #ff1a1a;
+      background: linear-gradient(110deg, #990000, #6b0000 48%, #240000);
+      box-shadow: 0 0 22px rgba(255, 26, 26, 0.42), inset 0 0 14px rgba(255, 180, 180, 0.12);
       transition: transform 140ms ease, box-shadow 140ms ease, background 140ms ease;
     }
     .boot-launch-button:hover,
     .boot-launch-button:focus-visible {
-      background: linear-gradient(110deg, #047857, #15803d 48%, #166534);
-      box-shadow: 0 0 32px rgba(74, 222, 128, 0.72);
+      background: linear-gradient(110deg, #ff1a1a, #990000 48%, #520000);
+      box-shadow: 0 0 32px rgba(255, 26, 26, 0.78);
     }
     .boot-launch-button:active {
       transform: scale(0.97);
@@ -321,19 +334,29 @@
   <canvas id="game-canvas" class="fixed inset-0 w-full h-full z-0"></canvas>
 
   <section id="screen-boot" class="fixed inset-0 z-[60] flex flex-col items-center justify-center p-5 sm:p-8" aria-label="Terminal de inicio MuchoPailas">
-    <div id="boot-terminal-panel" class="w-full max-w-3xl border border-emerald-500/60 bg-black/90 p-5 sm:p-8 shadow-[0_0_30px_rgba(34,197,94,0.12)]">
+    <div id="boot-terminal-panel" class="max-h-[calc(100dvh-2rem)] w-full max-w-3xl overflow-y-auto border border-emerald-500/60 bg-black/90 p-5 sm:p-8 shadow-[0_0_30px_rgba(34,197,94,0.12)]">
       <div class="mb-5 flex items-center justify-between gap-4 border-b border-emerald-900 pb-3 text-xs sm:text-sm">
         <span>MUCHOPAILAS SYSTEM BIOS v1.80</span>
         <span>MEM: 640K OK</span>
       </div>
       <div class="mb-6 text-xs leading-6 sm:text-sm">
-        <div>Copyright (C) KAMO INDUSTRIES 1986-2026</div>
+        <div>PasteLeft (P) KAMO INDUSTRIES 1981-2032</div>
         <div>Iniciando terminal de carga...</div>
-        <div class="mt-2 text-amber-300">Inserte comando para iniciar el sistema:</div>
+        <div class="mt-2 font-bold text-[#ff2a2a]">SELECCIONES PRONTAMENTE…</div>
       </div>
-      <button id="btn-boot-system" type="button" class="mb-3 border border-emerald-400 bg-emerald-950/40 px-4 py-3 text-sm font-bold tracking-widest text-emerald-200 hover:bg-emerald-900/70 focus:outline-none focus:ring-2 focus:ring-emerald-300 sm:text-base">
-        [ CARGAR SISTEMA ]
-      </button>
+      <div class="mb-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
+        <button id="btn-boot-option-one" type="button" class="boot-start-button border border-emerald-400 bg-emerald-950/40 px-3 py-3 text-xs font-bold leading-relaxed text-emerald-200 hover:bg-emerald-900/70 focus:outline-none focus:ring-2 focus:ring-emerald-300 sm:text-sm">
+          Encriptación de discos duros con rescate de 1,2 Bitcóins por Giga prisionera
+        </button>
+        <button id="btn-boot-option-two" type="button" class="boot-start-button border border-emerald-400 bg-emerald-950/40 px-3 py-3 text-xs font-bold leading-relaxed text-emerald-200 hover:bg-emerald-900/70 focus:outline-none focus:ring-2 focus:ring-emerald-300 sm:text-sm">
+          Encriptación de discos con rescate de 1 Bitcóin* por Giga prisionera
+        </button>
+      </div>
+      <p class="mb-4 text-[10px] text-slate-400">* Solo para socios prime</p>
+      <p class="mb-4 text-[10px] leading-relaxed text-slate-300 sm:text-xs">
+        Si actualizas, vas para atrás o cierras el explorador, lo inminente dará inicio. Mejor selección RAPIDO.
+        <span class="ml-1 font-bold text-[#ff2a2a]">Inicio en <span id="boot-countdown">10</span> segundos</span>
+      </p>
       <pre id="boot-terminal-output" class="h-48 overflow-y-auto whitespace-pre-wrap break-all border-y border-emerald-950 py-3 text-[9px] leading-4 text-emerald-400 sm:h-56 sm:text-[11px]" aria-live="polite"></pre>
       <div id="boot-status" class="mt-3 min-h-5 text-xs sm:text-sm" aria-live="polite">SISTEMA EN ESPERA<span class="boot-cursor">_</span></div>
       <button id="btn-open-manual-loader" type="button" class="mt-5 text-[10px] text-emerald-800 underline hover:text-emerald-400 focus:text-emerald-300">
@@ -344,12 +367,12 @@
       <canvas id="boot-matrix-canvas" aria-hidden="true"></canvas>
       <div class="absolute inset-0 flex items-center justify-center p-5">
         <div class="boot-launch-panel w-full max-w-xl rounded-2xl px-6 py-8 text-center sm:px-10 sm:py-11">
-          <div class="mb-4 text-[10px] font-bold tracking-[0.32em] text-emerald-400 sm:text-xs">INICIANDO MUCHO PAILAS</div>
-          <h1 class="boot-launch-title font-arcade text-xl leading-relaxed sm:text-3xl">inminente<br class="sm:hidden" /> Lanzamiento</h1>
-          <button id="btn-boot-launch" type="button" class="boot-launch-button mt-8 rounded-xl px-7 py-4 font-galactic text-sm font-black tracking-[0.16em] text-emerald-50 focus:outline-none focus:ring-2 focus:ring-emerald-200 focus:ring-offset-2 focus:ring-offset-black sm:text-base">
-            INICIAR MUCHOPAILAS
+          <div class="mb-4 text-[10px] font-bold tracking-[0.32em] text-[#ff1a1a] sm:text-xs">INICIANDO.</div>
+          <h1 class="boot-launch-title font-arcade text-xl leading-relaxed sm:text-3xl">Lanzando HotOjivitas.</h1>
+          <button id="btn-boot-launch" type="button" class="boot-launch-button mt-8 rounded-xl px-7 py-4 font-galactic text-sm font-black tracking-[0.16em] text-red-50 focus:outline-none focus:ring-2 focus:ring-red-300 focus:ring-offset-2 focus:ring-offset-black sm:text-base">
+            MUCHOPAILAS
           </button>
-          <button id="btn-open-manual-loader-matrix" type="button" class="hidden mx-auto mt-5 text-[10px] text-emerald-300 underline hover:text-white focus:text-white">
+          <button id="btn-open-manual-loader-matrix" type="button" class="hidden mx-auto mt-5 text-[10px] text-red-300 underline hover:text-white focus:text-white">
             ABRIR OPCIONES DE CARGA MANUAL
           </button>
         </div>
@@ -417,16 +440,17 @@
       <div class="logo-horizon-grid"></div>
     </div>
     <div class="relative z-10 flex flex-col items-center justify-center text-center animate-spring-logo">
-      <div class="logo-presenter mb-5 text-[10px] font-galactic font-bold tracking-[0.34em] sm:text-xs">KAMO RINCÓN PRESENTA</div>
+      <div class="logo-presenter mb-5 text-[10px] font-galactic font-bold tracking-[0.34em] sm:text-xs">Kamo Industries Presenta</div>
       <img id="logo-img" alt="Logo MuchoPailas" class="hidden max-w-[85vw] max-h-[50dvh] object-contain rounded-2xl drop-shadow-[0_12px_24px_rgba(14,165,233,0.18)]" />
       <div id="logo-fallback" class="flex flex-col items-center">
-        <div class="text-4xl font-black font-galactic tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-emerald-600 via-sky-600 to-orange-500 drop-shadow-[0_4px_14px_rgba(14,165,233,0.2)] sm:text-6xl md:text-7xl">
+        <div class="logo-main-title font-black font-galactic tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-emerald-600 via-sky-600 to-orange-500 drop-shadow-[0_4px_14px_rgba(14,165,233,0.2)]">
           MUCHOPAILAS
         </div>
-        <div class="mt-4 rounded-full border border-sky-300/70 bg-white/75 px-5 py-2 font-galactic text-[10px] font-bold tracking-[0.28em] text-slate-600 shadow-[0_4px_20px_rgba(14,165,233,0.1)] sm:text-xs">
-          EDICIÓN GALÁCTICA
+        <div class="mt-4 rounded-full border border-sky-300/70 bg-white/75 px-5 py-2 font-galactic text-[10px] font-bold tracking-[0.12em] text-slate-600 shadow-[0_4px_20px_rgba(14,165,233,0.1)] sm:text-xs">
+          Edition para el dia final.
         </div>
       </div>
+      <div id="logo-countdown" class="logo-countdown mt-5 font-black font-galactic text-transparent bg-clip-text bg-gradient-to-b from-amber-300 via-orange-500 to-rose-700 drop-shadow-[0_0_24px_rgba(249,115,22,0.55)]" aria-live="polite">1</div>
     </div>
     <p class="fixed bottom-6 z-10 rounded-full border border-slate-200/80 bg-white/75 px-4 py-2 text-[10px] font-semibold tracking-[0.2em] text-slate-500 uppercase shadow-sm">Toca o espera para continuar</p>
   </section>
@@ -751,7 +775,7 @@
 
       <div class="relative w-full aspect-video rounded-xl overflow-hidden border-2 border-pink-500/50 bg-slate-950">
         <canvas id="l2-fight-canvas" width="960" height="540"></canvas>
-        <aside id="l2-villain-profile" class="pointer-events-none absolute right-2 top-2 z-20 w-[min(46%,280px)] overflow-hidden rounded-lg border border-amber-300/70 bg-slate-950/90 p-2 text-white shadow-[0_0_20px_rgba(251,191,36,0.22)] backdrop-blur-md sm:w-[min(36%,300px)]" aria-label="Ficha de perfil del maliante" aria-live="polite">
+        <aside id="l2-villain-profile" class="pointer-events-none absolute right-2 top-2 z-20 w-[min(46%,280px)] scale-[1.4] origin-top-right overflow-hidden rounded-lg border border-amber-300/70 bg-slate-950/90 p-2 text-white shadow-[0_0_20px_rgba(251,191,36,0.22)] backdrop-blur-md sm:w-[min(36%,300px)]" aria-label="Ficha de perfil del maliante" aria-live="polite">
           <div class="mb-1 flex items-center justify-between gap-1 border-b border-amber-300/30 pb-1 font-galactic text-[6px] font-bold tracking-wider text-amber-200 sm:text-[8px]">
             <span>EXPEDIENTE DEL MALEANTE</span>
             <span id="l2-profile-number" class="shrink-0 text-cyan-200">01 / 12</span>
@@ -1374,7 +1398,7 @@ hasta que el sol expandido la Tierra devora.
       const L4_EPILOGUE_SCENES = [
         { badge: 'AÑO 2600 • 1nivel4year2600.jpg', keys: ['1nivel4year2600'], durationMs: 3000, text: 'comida, para despistar...', voiceText: 'comida, para despistar...', voiceRole: 'kamo', poemOnImage: false, fallbackIcon: '🥫📦🕵️‍♂️' },
         { badge: 'AÑO 3223 • 2nivel4year3223.jpg', keys: ['2nivel4year3223'], durationMs: 4000, text: 'todo se ve feo...pero...poco a poco, animo FAMILIA', voiceText: 'todo se ve feo...pero...poco a poco, animo FAMILIA', voiceRole: 'gaspar', poemOnImage: false, fallbackIcon: '🐱💪🌅' },
-        { badge: 'AÑO 6666 • 3inivel4year6666.jpg', keys: ['3inivel4year6666', '3nivel4year6666'], durationMs: 3000, text: 'Alarma pa despistar, ja ja ja ja', voiceText: 'Alarma pa despistar, ja ja ja ja', voiceRole: 'kamo', poemOnImage: false, fallbackIcon: '🚨😂🦾' },
+        { badge: 'AÑO 6666 • 3inivel4year6666.jpg', keys: ['3inivel4year6666', '3nivel4year6666'], durationMs: 3000, text: 'Instalando alarma para despistar', voiceText: 'Instalando alarma para despistar', voiceRole: 'kamo', poemOnImage: false, fallbackIcon: '🚨😂🦾' },
         { badge: 'AÑO 10000 • 4nivel4year10000.jpg', keys: ['4nivel4year10000'], durationMs: 3000, text: 'diez mil años y seguimos junticos...', voiceText: 'diez mil años y seguimos junticos...', voiceRole: 'rubia', poemOnImage: false, fallbackIcon: '🌠👨‍👩‍👦✨' },
         { badge: 'AÑO 20K • 5nivel4year20K.jpg', keys: ['5nivel4year20k'], durationMs: 3000, text: 'Otro año mas, que felicidad', voiceText: 'Otro año mas, que felicidad', voiceRole: 'rubia', poemOnImage: false, fallbackIcon: '🥂👱‍♀️✨' },
         { badge: 'AÑO 100K • 6nivel5year100K.jpg', keys: ['6nivel5year100k', '6nivel4year100k'], durationMs: 3000, text: 'que lindo atardecer...', voiceText: 'que lindo atardecer...', voiceRole: 'kamo', poemOnImage: false, fallbackIcon: '🌇💖🌌' },
@@ -1443,6 +1467,7 @@ hasta que el sol expandido la Tierra devora.
           this.tensionNodes = [];
           this.tensionTimer = null;
           this.logoTimer = null;
+          this.logoCounterTimer = null;
           this.rhythmCalloutTimer = null;
           this.levelTimeouts = new Set();
           this.mobileQaTapCount = 0;
@@ -1580,6 +1605,7 @@ hasta que el sol expandido la Tierra devora.
             missileY: -960,
             missileTrail: [],
             explosionStartedAt: 0,
+            asteroidBlastStartedAt: 0,
             storyIndex: 0,
             storyAutoTimer: null,
             epilogueTimer: null,
@@ -1628,6 +1654,7 @@ hasta que el sol expandido la Tierra devora.
           this.bootLaunchScheduled = false;
           this.bootRequestId = 0;
           this.bootLaunchTimer = null;
+          this.bootCountdownTimer = null;
           this.bootInterval = null;
           this.bootMatrixAnimationId = null;
           this.bootMatrixActive = false;
@@ -1649,6 +1676,7 @@ hasta que el sol expandido la Tierra devora.
           this._handleResize();
           this._renderAssetChecklist();
           this._bindEvents();
+          this._startBootCountdown();
           requestAnimationFrame((t) => this._loop(t));
         }
 
@@ -2177,10 +2205,11 @@ hasta que el sol expandido la Tierra devora.
             }
           }, { passive: true });
 
-          document.getElementById('btn-boot-system').addEventListener('click', () => {
-            this._startBootSequence();
+          document.querySelectorAll('.boot-start-button').forEach((button) => {
+            button.addEventListener('click', () => this._startBootSequence());
           });
           const openManualLoader = () => {
+            this._stopBootCountdown();
             this._stopBootMatrix();
             document.getElementById('screen-boot').classList.add('hidden');
           };
@@ -2425,12 +2454,43 @@ hasta que el sol expandido la Tierra devora.
           });
         }
 
+        _startBootCountdown() {
+          const warning = 'Si actualizas, vas para atrás o cierras el explorador, lo inminente dará inicio. Mejor selección RAPIDO.';
+          const countdown = document.getElementById('boot-countdown');
+          const deadline = performance.now() + 10000;
+          if (window.speechSynthesis) {
+            const utterance = new SpeechSynthesisUtterance(warning);
+            utterance.lang = 'es-ES';
+            utterance.pitch = 0.65;
+            utterance.rate = 0.95;
+            const spanishVoice = window.speechSynthesis.getVoices().find((voice) => voice.lang.toLowerCase().startsWith('es'));
+            if (spanishVoice) utterance.voice = spanishVoice;
+            window.speechSynthesis.speak(utterance);
+          }
+          this.bootCountdownTimer = setInterval(() => {
+            const secondsRemaining = Math.max(0, Math.ceil((deadline - performance.now()) / 1000));
+            countdown.textContent = String(secondsRemaining);
+            if (secondsRemaining === 0) {
+              this._stopBootCountdown();
+              this._startBootSequence();
+            }
+          }, 100);
+        }
+
+        _stopBootCountdown() {
+          if (this.bootCountdownTimer) {
+            clearInterval(this.bootCountdownTimer);
+            this.bootCountdownTimer = null;
+          }
+        }
+
         _startBootSequence() {
           if (this.bootStarted) return;
           if (this.bootComplete) {
             this._launchGameAfterBoot();
             return;
           }
+          this._stopBootCountdown();
           this.bootStarted = true;
           const requestId = ++this.bootRequestId;
           this._unlockAudio();
@@ -2438,7 +2498,7 @@ hasta que el sol expandido la Tierra devora.
           const bootScreen = document.getElementById('screen-boot');
           const output = document.getElementById('boot-terminal-output');
           const status = document.getElementById('boot-status');
-          const startButton = document.getElementById('btn-boot-system');
+          const startButtons = Array.from(document.querySelectorAll('.boot-start-button'));
           const manualButton = document.getElementById('btn-open-manual-loader');
           const terminalEntries = [];
           const assetLogEntries = [];
@@ -2453,9 +2513,10 @@ hasta que el sol expandido la Tierra devora.
             output.replaceChildren(fragment);
             output.scrollTop = output.scrollHeight;
           };
-          startButton.disabled = true;
-          startButton.textContent = 'CARGANDO...';
-          startButton.classList.add('opacity-60', 'cursor-wait');
+          startButtons.forEach((button) => {
+            button.disabled = true;
+            button.classList.add('opacity-60', 'cursor-wait');
+          });
           manualButton.classList.add('hidden');
           status.textContent = 'BUSCANDO RECURSOS EN ./ARCHIVOS/';
           status.className = 'mt-3 min-h-5 text-xs text-amber-300 sm:text-sm';
@@ -2507,9 +2568,10 @@ hasta que el sol expandido la Tierra devora.
             document.getElementById('boot-terminal-panel').classList.remove('hidden');
             console.error('No se pudo completar la precarga de ./archivos/.', error);
             status.textContent = 'ERROR DE CARGA • REVISA LA CONSOLA O USA LAS OPCIONES MANUALES';
-            startButton.disabled = false;
-            startButton.textContent = '[ REINTENTAR CARGA ]';
-            startButton.classList.remove('opacity-60', 'cursor-wait');
+            startButtons.forEach((button) => {
+              button.disabled = false;
+              button.classList.remove('opacity-60', 'cursor-wait');
+            });
             manualButton.classList.remove('hidden');
             this.bootStarted = false;
           });
@@ -2544,11 +2606,11 @@ hasta que el sol expandido la Tierra devora.
             context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
             const columns = Math.ceil(width / 18);
             this.bootMatrixDrops = Array.from({ length: columns }, () => Math.random() * height / 18);
-            context.fillStyle = '#020805';
+            context.fillStyle = '#080000';
             context.fillRect(0, 0, width, height);
           }
 
-          context.fillStyle = 'rgba(0, 8, 3, 0.16)';
+          context.fillStyle = 'rgba(12, 0, 0, 0.17)';
           context.fillRect(0, 0, width, height);
           context.font = '16px monospace';
           context.textAlign = 'center';
@@ -2557,7 +2619,7 @@ hasta que el sol expandido la Tierra devora.
             const x = column * 18 + 9;
             const y = this.bootMatrixDrops[column] * 18;
             const symbol = symbols[Math.floor(Math.random() * symbols.length)];
-            context.fillStyle = Math.random() > 0.975 ? '#eaffef' : '#39ff72';
+            context.fillStyle = Math.random() > 0.975 ? '#ffe5e5' : '#ff1a1a';
             context.fillText(symbol, x, y);
             if (y > height && Math.random() > 0.975) this.bootMatrixDrops[column] = -Math.random() * 24;
             else this.bootMatrixDrops[column] += 0.8 + Math.random() * 1.25;
@@ -3467,11 +3529,25 @@ hasta que el sol expandido la Tierra devora.
             document.getElementById('logo-fallback').classList.add('hidden');
           }
           this._playSpringSound();
-          this.logoTimer = setTimeout(() => { if (this.stage === 'logo') this._startIntroStage(); }, 2600);
+          let count = 1;
+          document.getElementById('logo-countdown').textContent = String(count);
+          this.logoCounterTimer = setInterval(() => {
+            count++;
+            document.getElementById('logo-countdown').textContent = String(count);
+            if (count === 37) {
+              clearInterval(this.logoCounterTimer);
+              this.logoCounterTimer = null;
+              this.logoTimer = setTimeout(() => {
+                this.logoTimer = null;
+                if (this.stage === 'logo') this._startIntroStage();
+              }, 260);
+            }
+          }, 45);
         }
 
         _startIntroStage() {
           if (this.logoTimer) { clearTimeout(this.logoTimer); this.logoTimer = null; }
+          if (this.logoCounterTimer) { clearInterval(this.logoCounterTimer); this.logoCounterTimer = null; }
           this.stage = 'intro';
           this._hideAllScreens();
           document.getElementById('screen-intro').classList.remove('hidden');
@@ -4225,6 +4301,7 @@ hasta que el sol expandido la Tierra devora.
           this.l3.missileY = -960;
           this.l3.missileTrail = [];
           this.l3.explosionStartedAt = 0;
+          this.l3.asteroidBlastStartedAt = 0;
 
           document.getElementById('l3-intro-press-prompt').classList.remove('hidden');
           document.getElementById('l3-intro-title-overlay').classList.add('hidden');
@@ -4242,10 +4319,16 @@ hasta que el sol expandido la Tierra devora.
 
         _drawL3MissileImpactExplosion(ctx, w, h, time) {
           const elapsed = Math.max(0, time - this.l3.explosionStartedAt);
-          const progress = Math.min(1, elapsed / 1.15);
+          const progress = Math.min(1, elapsed / 2.4);
           const impactX = w / 2;
           const impactY = h * 0.88;
           const flicker = Math.sin(time * 31) * 0.08 + 0.92;
+
+          const flashAlpha = Math.max(0, 0.92 - elapsed * 3.2);
+          if (flashAlpha > 0) {
+            ctx.fillStyle = `rgba(255,255,245,${flashAlpha})`;
+            ctx.fillRect(0, 0, w, h);
+          }
 
           ctx.save();
           ctx.globalCompositeOperation = 'lighter';
@@ -4264,6 +4347,14 @@ hasta que el sol expandido la Tierra devora.
           ctx.beginPath();
           ctx.ellipse(impactX, impactY, ringRadius, ringRadius * 0.2, 0, 0, Math.PI * 2);
           ctx.stroke();
+          for (let ring = 1; ring <= 2; ring++) {
+            const radius = ringRadius * (0.54 + ring * 0.22);
+            ctx.strokeStyle = `rgba(255,145,65,${Math.max(0, 0.56 - progress - ring * 0.12)})`;
+            ctx.lineWidth = Math.max(1, 8 - progress * 7);
+            ctx.beginPath();
+            ctx.ellipse(impactX, impactY, radius, radius * 0.2, 0, 0, Math.PI * 2);
+            ctx.stroke();
+          }
           ctx.restore();
 
           const smokeY = h * (0.82 - progress * 0.38);
@@ -4324,6 +4415,37 @@ hasta que el sol expandido la Tierra devora.
             ctx.fill();
           }
           ctx.restore();
+
+          const debrisTime = Math.min(elapsed, 2.6);
+          ctx.save();
+          ctx.globalCompositeOperation = 'lighter';
+          for (let i = 0; i < 54; i++) {
+            const seed = Math.sin(i * 127.1 + 31.7) * 43758.5453;
+            const fraction = seed - Math.floor(seed);
+            const angle = -Math.PI + fraction * Math.PI;
+            const speed = 95 + (i % 9) * 25 + fraction * 65;
+            const x = impactX + Math.cos(angle) * speed * debrisTime;
+            const y = impactY + Math.sin(angle) * speed * debrisTime + 105 * debrisTime * debrisTime;
+            if (x < -20 || x > w + 20 || y < -20 || y > h + 20) continue;
+            const size = 2.5 + (i % 5) * 1.8;
+            const rotation = debrisTime * (2 + (i % 4)) * (i % 2 ? 1 : -1);
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.rotate(rotation);
+            ctx.fillStyle = i % 4 === 0 ? '#fff1b8' : i % 3 === 0 ? '#f97316' : '#64748b';
+            ctx.strokeStyle = i % 4 === 0 ? '#fff7ed' : '#cbd5e1';
+            ctx.lineWidth = 0.8;
+            ctx.beginPath();
+            ctx.moveTo(-size, -size * 0.45);
+            ctx.lineTo(size * 0.55, -size);
+            ctx.lineTo(size, size * 0.25);
+            ctx.lineTo(-size * 0.3, size);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+            ctx.restore();
+          }
+          ctx.restore();
         }
 
         _renderL3IntroMissileCanvas() {
@@ -4337,7 +4459,16 @@ hasta que el sol expandido la Tierra devora.
           ctx.fillStyle = '#000000';
           ctx.fillRect(0, 0, w, h);
 
-          if (this.l3.introStage === 'explosion') this._drawL3MissileImpactExplosion(ctx, w, h, time);
+          if (this.l3.introStage === 'explosion') {
+            const elapsed = Math.max(0, time - this.l3.explosionStartedAt);
+            const shake = Math.max(0, 1 - elapsed / 0.9) * 18;
+            ctx.save();
+            ctx.translate(Math.sin(time * 83) * shake, Math.cos(time * 71) * shake * 0.7);
+            ctx.fillStyle = '#000000';
+            ctx.fillRect(-24, -24, w + 48, h + 48);
+            this._drawL3MissileImpactExplosion(ctx, w, h, time);
+            ctx.restore();
+          }
 
           if (this.l3.introStage === 'missile') {
             this.l3.missileY += 1.65 * 1.15 * 1.37;
@@ -4361,6 +4492,22 @@ hasta que el sol expandido la Tierra devora.
               ctx.fillStyle = `rgba(254,240,138,${tr.alpha * 0.55})`;
               ctx.beginPath(); ctx.ellipse(centerX, tr.y + 38, tr.radius * 0.26, tr.radius * 0.52, 0, 0, Math.PI * 2); ctx.fill();
             }
+
+            ctx.save();
+            ctx.globalCompositeOperation = 'screen';
+            for (let particle = 0; particle < 24; particle++) {
+              const phase = time * (1.2 + (particle % 5) * 0.16) + particle * 2.4;
+              const age = (time * 0.72 + particle * 0.137) % 1;
+              const smokeX = centerX + Math.sin(phase) * (18 + age * 74);
+              const smokeY = this.l3.missileY - 72 - age * 880;
+              const radius = 3 + (particle % 4) * 1.8 + age * 3;
+              ctx.globalAlpha = (1 - age) * 0.34;
+              ctx.fillStyle = particle % 3 === 0 ? '#cbd5e1' : '#64748b';
+              ctx.beginPath();
+              ctx.arc(smokeX, smokeY, radius, 0, Math.PI * 2);
+              ctx.fill();
+            }
+            ctx.restore();
 
             ctx.save();
             ctx.translate(centerX, this.l3.missileY);
@@ -4590,7 +4737,7 @@ hasta que el sol expandido la Tierra devora.
                 const t2 = setTimeout(() => {
                   this.l3.introStage = 'title';
                   document.getElementById('l3-intro-title-overlay').classList.remove('hidden');
-                }, 1150);
+                }, 2660);
                 this.l3.introTimers.push(t2);
               }, 500);
               this.l3.introTimers.push(t1);
@@ -5247,6 +5394,78 @@ hasta que el sol expandido la Tierra devora.
             ctx.restore();
           }
 
+          if (this.l3.asteroidBlastStartedAt > 0) {
+            const blastAge = Math.max(0, time - this.l3.asteroidBlastStartedAt);
+            const flash = Math.max(0, 0.78 - blastAge * 2.8);
+            if (flash > 0) {
+              ctx.fillStyle = `rgba(255,238,210,${flash * 0.55})`;
+              ctx.fillRect(0, 0, w, h);
+            }
+
+            ctx.save();
+            ctx.globalCompositeOperation = 'lighter';
+            const shockRadius = 30 + blastAge * 310;
+            const shockAlpha = Math.max(0, 0.72 - blastAge * 0.19);
+            ctx.strokeStyle = `rgba(255,213,160,${shockAlpha})`;
+            ctx.lineWidth = Math.max(1, 8 - blastAge * 1.1);
+            ctx.beginPath();
+            ctx.ellipse(impactX, impactY, shockRadius, shockRadius * 0.28, 0, 0, Math.PI * 2);
+            ctx.stroke();
+
+            const flameHeight = Math.min(h * 0.82, 70 + blastAge * 160);
+            const flameTop = impactY - flameHeight;
+            const flame = ctx.createLinearGradient(0, impactY, 0, flameTop);
+            flame.addColorStop(0, 'rgba(255,255,235,0.96)');
+            flame.addColorStop(0.18, 'rgba(255,190,92,0.88)');
+            flame.addColorStop(0.56, 'rgba(249,85,25,0.68)');
+            flame.addColorStop(1, 'rgba(153,27,27,0)');
+            ctx.fillStyle = flame;
+            ctx.beginPath();
+            ctx.moveTo(impactX - 56, impactY + 28);
+            ctx.bezierCurveTo(
+              impactX - 90 + Math.sin(time * 17) * 18, impactY - flameHeight * 0.35,
+              impactX + 42, flameTop + 72,
+              impactX + Math.sin(time * 13) * 24, flameTop
+            );
+            ctx.bezierCurveTo(
+              impactX + 52, flameTop + 96,
+              impactX + 90 + Math.cos(time * 15) * 16, impactY - flameHeight * 0.28,
+              impactX + 56, impactY + 28
+            );
+            ctx.closePath();
+            ctx.fill();
+
+            for (let i = 0; i < 88; i++) {
+              const seed = Math.sin(i * 91.7 + 18.4) * 24634.6345;
+              const fraction = seed - Math.floor(seed);
+              const age = blastAge - fraction * 0.72;
+              if (age < 0 || age > 5.2) continue;
+              const angle = -Math.PI + fraction * Math.PI;
+              const speed = 75 + (i % 11) * 24 + fraction * 75;
+              const x = impactX + Math.cos(angle) * speed * age;
+              const y = impactY + Math.sin(angle) * speed * age + 68 * age * age;
+              if (x < -18 || x > w + 18 || y < -18 || y > h + 18) continue;
+              const size = 2 + (i % 6) * 1.7;
+              ctx.save();
+              ctx.translate(x, y);
+              ctx.rotate(age * (2 + i % 5) * (i % 2 ? 1 : -1));
+              ctx.globalAlpha = Math.max(0.18, 1 - age / 6);
+              ctx.fillStyle = i % 4 === 0 ? '#fff1b8' : i % 3 === 0 ? '#f97316' : '#64748b';
+              ctx.strokeStyle = i % 4 === 0 ? '#fff7ed' : '#cbd5e1';
+              ctx.lineWidth = 0.8;
+              ctx.beginPath();
+              ctx.moveTo(-size, -size * 0.4);
+              ctx.lineTo(size * 0.65, -size);
+              ctx.lineTo(size, size * 0.35);
+              ctx.lineTo(-size * 0.25, size);
+              ctx.closePath();
+              ctx.fill();
+              ctx.stroke();
+              ctx.restore();
+            }
+            ctx.restore();
+          }
+
           const vignette = ctx.createRadialGradient(w / 2, h / 2, 130, w / 2, h / 2, 610);
           vignette.addColorStop(0, 'rgba(2,6,23,0)');
           vignette.addColorStop(1, 'rgba(2,6,23,0.58)');
@@ -5348,6 +5567,7 @@ hasta que el sol expandido la Tierra devora.
           document.getElementById('l3-epilogue-dark-poem-wrapper').classList.remove('hidden');
           const poemText = document.getElementById('l3-epilogue-dark-poem-text');
           poemText.classList.remove('hidden');
+          this.l3.asteroidBlastStartedAt = performance.now() / 1000;
           this._playL3Track2(() => this._playL3PostBlastScene(0));
         }
 
@@ -6531,6 +6751,54 @@ hasta que el sol expandido la Tierra devora.
             ctx.fill();
             ctx.strokeStyle = craft.color; ctx.lineWidth = 2; ctx.stroke();
             ctx.fillStyle = '#e0f2fe'; ctx.fillRect(-6, -5, 12, 3);
+            ctx.restore();
+          }
+          if (this.stage === 'walk') {
+            const planeX = ((time * 145) % (w + 520)) - 260;
+            const planeY = groundY * 0.2 + Math.sin(time * 1.8) * 5;
+            const bannerWidth = Math.min(230, Math.max(175, w * 0.48));
+            const bannerY = planeY + 9;
+            ctx.save();
+            ctx.translate(planeX, planeY);
+            ctx.fillStyle = '#cbd5e1';
+            ctx.beginPath();
+            ctx.moveTo(-26, 0); ctx.lineTo(-13, -4); ctx.lineTo(15, -4);
+            ctx.lineTo(27, 0); ctx.lineTo(15, 4); ctx.lineTo(-18, 4); ctx.closePath();
+            ctx.fill();
+            ctx.fillStyle = '#94a3b8';
+            ctx.beginPath();
+            ctx.moveTo(-7, -3); ctx.lineTo(2, -14); ctx.lineTo(7, -14); ctx.lineTo(4, -3);
+            ctx.closePath(); ctx.fill();
+            ctx.beginPath();
+            ctx.moveTo(-7, 3); ctx.lineTo(2, 13); ctx.lineTo(7, 13); ctx.lineTo(4, 3);
+            ctx.closePath(); ctx.fill();
+            ctx.strokeStyle = '#e2e8f0';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath(); ctx.moveTo(-24, 1); ctx.lineTo(-bannerWidth - 27, 8); ctx.stroke();
+            ctx.beginPath();
+            ctx.moveTo(-bannerWidth - 27, 8);
+            for (let segment = 0; segment <= 12; segment++) {
+              const bx = -bannerWidth - 27 + (bannerWidth * segment) / 12;
+              const wave = Math.sin(time * 8 + segment * 0.72) * 3;
+              if (segment === 0) ctx.moveTo(bx, bannerY + wave);
+              else ctx.lineTo(bx, bannerY + wave);
+            }
+            for (let segment = 12; segment >= 0; segment--) {
+              const bx = -bannerWidth - 27 + (bannerWidth * segment) / 12;
+              const wave = Math.sin(time * 8 + segment * 0.72) * 3;
+              ctx.lineTo(bx, bannerY + 22 + wave);
+            }
+            ctx.closePath();
+            ctx.fillStyle = '#f8fafc';
+            ctx.fill();
+            ctx.strokeStyle = '#b91c1c';
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+            ctx.fillStyle = '#7f1d1d';
+            ctx.font = `bold ${Math.max(11, Math.min(14, w / 70))}px Inter, sans-serif`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('Coma Donde Thara', -bannerWidth / 2 - 27, bannerY + 11);
             ctx.restore();
           }
           ctx.restore();
