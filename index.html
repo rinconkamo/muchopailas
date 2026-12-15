@@ -195,6 +195,48 @@
       );
       background-size: 100% 4px;
     }
+    #l4-story-visual.l4-poem-layout {
+      aspect-ratio: 9 / 10;
+    }
+    #l4-story-visual.l4-poem-layout #l4-story-image-zone.l4-poem-image-zone {
+      bottom: 28%;
+    }
+    #l4-poem-overlay-on-image:not(.hidden) {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8px 12px;
+      background: rgba(0, 0, 0, 0.78);
+      border-top: 1px solid rgba(251, 191, 36, 0.55);
+    }
+    #l4-poem-overlay-on-image p {
+      width: 90%;
+      margin: 0 auto;
+      font-size: clamp(0.75rem, 1.65vw, 1.125rem);
+      line-height: 1.35;
+      overflow-wrap: anywhere;
+    }
+    #visit-counter-progress-fill {
+      width: 0;
+    }
+    #visit-counter-progress-fill.visit-counter-progress-active {
+      animation: visitCounterProgress 9s linear forwards;
+    }
+    @keyframes visitCounterProgress {
+      from { width: 0; }
+      to { width: 100%; }
+    }
+    @media (min-width: 640px) {
+      #l4-story-visual.l4-poem-layout {
+        aspect-ratio: 16 / 9;
+      }
+      #l4-poem-overlay-on-image:not(.hidden) {
+        padding: 12px 20px;
+      }
+      #l4-poem-overlay-on-image p {
+        width: 80%;
+      }
+    }
 
     @keyframes titleRevealSlow {
       0% { opacity: 0; transform: scale(0.92) translateY(14px); filter: blur(8px); }
@@ -1217,10 +1259,13 @@ la carne se vuelve humo trágicamente.
         </h2>
         <div id="visit-counter-number" class="font-arcade text-5xl font-black tabular-nums text-cyan-300 drop-shadow-[0_0_28px_rgba(34,211,238,0.95)] sm:text-8xl">0</div>
         <p class="font-galactic text-sm font-bold tracking-widest text-white sm:text-xl">PERSONAS HAN JUGADO MUCHOPAILAS</p>
+        <div class="h-1.5 w-full max-w-xl overflow-hidden rounded-full bg-cyan-950/90" aria-hidden="true">
+          <div id="visit-counter-progress-fill" class="h-full rounded-full bg-gradient-to-r from-cyan-400 via-amber-300 to-rose-400"></div>
+        </div>
         <button id="btn-continue-to-l4" type="button" class="btn-arcade rounded-xl border border-amber-300 bg-gradient-to-r from-cyan-400 via-amber-300 to-rose-400 px-6 py-4 font-galactic text-sm font-black tracking-wider text-slate-950 shadow-[0_0_28px_rgba(34,211,238,0.55)] sm:px-10 sm:text-base">
           CONTINUAR AL NIVEL 4
         </button>
-        <p class="text-xs text-slate-400">Conexión global activa • transición automática en 5 segundos</p>
+        <p class="text-xs text-slate-400">Conexión global activa • transición automática en 9 segundos</p>
       </div>
     </div>
   </section>
@@ -1239,18 +1284,13 @@ la carne se vuelve humo trágicamente.
         </span>
       </div>
 
-      <div class="relative w-full aspect-video rounded-xl overflow-hidden border-2 border-amber-400/50 bg-slate-950">
-        <img id="l4-story-image" alt="Escena Nivel 4" class="w-full h-full object-contain bg-slate-950 hidden" />
-        <div class="crt-scanlines pointer-events-none absolute inset-0"></div>
-
-        <!-- POEMA SOBRE LAS ÚLTIMAS 4 ESCENAS DE NONILLONES DE AÑOS -->
-        <div id="l4-poem-overlay-on-image" class="hidden absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/95 via-black/75 to-transparent px-5 pt-10 pb-5 text-center">
-          <p class="max-w-3xl mx-auto text-sm sm:text-xl font-semibold text-amber-100 leading-relaxed whitespace-pre-line drop-shadow-[0_2px_10px_rgba(0,0,0,0.95)]" style="font-family: Georgia, 'Times New Roman', serif;">
-Pero nuestro amor resistió,
-un lazo indestructible que el fuego no rompió.
-quedan nonillones de años para amarnos ahora,
-hasta que el sol expandido la Tierra devora.
-          </p>
+      <div id="l4-story-visual" class="relative w-full aspect-video rounded-xl overflow-hidden border-2 border-amber-400/50 bg-slate-950">
+        <div id="l4-story-image-zone" class="absolute inset-0">
+          <img id="l4-story-image" alt="Escena Nivel 4" class="w-full h-full object-contain bg-slate-950 hidden" />
+          <div class="crt-scanlines pointer-events-none absolute inset-0"></div>
+        </div>
+        <div id="l4-poem-overlay-on-image" class="hidden absolute inset-x-0 bottom-0 z-10 h-[28%] text-center">
+          <p id="l4-epilogue-poem-text" class="font-semibold text-amber-100 whitespace-pre-line drop-shadow-[0_2px_10px_rgba(0,0,0,0.95)]" style="font-family: Georgia, 'Times New Roman', serif;"></p>
         </div>
       </div>
 
@@ -1561,6 +1601,11 @@ hasta que el sol expandido la Tierra devora.
       ];
 
       const L3_MAX_BLOCKED_MISSILES = 4;
+
+      const L4_EPILOGUE_POEM = `Pero nuestro amor resistió,
+un lazo indestructible que el fuego no rompió.
+quedan nonillones de años para amarnos ahora,
+hasta que el sol expandido la Tierra devora.`;
 
       const L4_EPILOGUE_SCENES = [
         { badge: 'AÑO 2600 • 1nivel4year2600.jpg', keys: ['1nivel4year2600'], durationMs: 3000, text: 'comida, para despistar...', voiceText: 'comida, para despistar...', voiceRole: 'kamo', poemOnImage: false },
@@ -5874,6 +5919,7 @@ hasta que el sol expandido la Tierra devora.
             cancelAnimationFrame(this.visitCounterAnimationFrame);
             this.visitCounterAnimationFrame = null;
           }
+          document.getElementById('visit-counter-progress-fill').classList.remove('visit-counter-progress-active');
         }
 
         _showVisitCounterScreen() {
@@ -5881,18 +5927,23 @@ hasta que el sol expandido la Tierra devora.
           this._hideAllScreens();
           this.stage = 'visit_counter';
           const number = document.getElementById('visit-counter-number');
+          const progressFill = document.getElementById('visit-counter-progress-fill');
           document.getElementById('screen-visit-counter').classList.remove('hidden');
           number.textContent = '0';
+          progressFill.classList.remove('visit-counter-progress-active');
+          void progressFill.offsetWidth;
+          progressFill.classList.add('visit-counter-progress-active');
 
           visitCountPromise.then((count) => {
             if (this.stage !== 'visit_counter') return;
-            const target = Math.max(1, Number(count) || 1);
+            const target = Math.max(1, Number(window.totalVisitasMuchoPailas || count) || 1);
             const startedAt = performance.now();
-            const duration = 2200;
+            const duration = 3500;
             const animate = (now) => {
               if (this.stage !== 'visit_counter') return;
               const progress = Math.min(1, (now - startedAt) / duration);
-              const current = Math.floor(target * progress);
+              const easedProgress = 1 - Math.pow(1 - progress, 3);
+              const current = Math.floor(target * easedProgress);
               number.textContent = new Intl.NumberFormat('es-CO').format(progress === 1 ? target : current);
               if (progress < 1) {
                 this.visitCounterAnimationFrame = requestAnimationFrame(animate);
@@ -5906,7 +5957,7 @@ hasta que el sol expandido la Tierra devora.
           this.visitCounterTimer = setTimeout(() => {
             this.visitCounterTimer = null;
             if (this.stage === 'visit_counter') this._startLevel4Epilogue();
-          }, 5000);
+          }, 9000);
         }
 
         // =====================================================================
@@ -5977,6 +6028,15 @@ hasta que el sol expandido la Tierra devora.
             }
 
             const imgEl = document.getElementById('l4-story-image');
+            const showPoem = Boolean(scene.poemOnImage);
+            const visual = document.getElementById('l4-story-visual');
+            const imageZone = document.getElementById('l4-story-image-zone');
+            const poemOverlay = document.getElementById('l4-poem-overlay-on-image');
+            const poemText = document.getElementById('l4-epilogue-poem-text');
+            visual.classList.toggle('l4-poem-layout', showPoem);
+            imageZone.classList.toggle('l4-poem-image-zone', showPoem);
+            poemOverlay.classList.toggle('hidden', !showPoem);
+            poemText.textContent = showPoem ? L4_EPILOGUE_POEM : '';
             const token = ++this.l4.sceneImageToken;
 
             let imageUrl = null;
@@ -6010,15 +6070,13 @@ hasta que el sol expandido la Tierra devora.
               }
             }
 
-            const poemOverlay = document.getElementById('l4-poem-overlay-on-image');
-            poemOverlay.classList.toggle('hidden', !scene.poemOnImage);
-
             const textBox = document.getElementById('l4-story-text-box');
             if (scene.text) {
               textBox.classList.remove('hidden');
               document.getElementById('l4-story-text-content').textContent = scene.text;
             } else {
               textBox.classList.add('hidden');
+              document.getElementById('l4-story-text-content').textContent = '';
             }
 
             if (scene.voiceText) {
@@ -6062,6 +6120,17 @@ hasta que el sol expandido la Tierra devora.
         }
 
         _showLevel4FinScreen() {
+          document.getElementById('l4-poem-overlay-on-image').classList.add('hidden');
+          document.getElementById('l4-epilogue-poem-text').textContent = '';
+          document.getElementById('l4-story-visual').classList.remove('l4-poem-layout');
+          document.getElementById('l4-story-image-zone').classList.remove('l4-poem-image-zone');
+          const storyImage = document.getElementById('l4-story-image');
+          storyImage.onload = null;
+          storyImage.onerror = null;
+          storyImage.classList.add('hidden');
+          storyImage.removeAttribute('src');
+          document.getElementById('l4-story-text-box').classList.add('hidden');
+          document.getElementById('l4-story-text-content').textContent = '';
           this._clearL4Timers();
           this._stopAllAudio();
           this._stopRenderLoop();
