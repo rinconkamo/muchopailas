@@ -60,11 +60,35 @@
     .font-galactic { font-family: 'Orbitron', sans-serif; }
     .font-arcade { font-family: 'Press Start 2P', monospace; }
     .logo-main-title {
-      font-size: 3.15rem;
+      font-size: clamp(2rem, 11vw, 6.3rem);
+      max-width: calc(100vw - 2rem);
+      overflow-wrap: anywhere;
     }
     .logo-countdown {
-      font-size: clamp(5rem, 15vw, 10rem);
+      font-size: clamp(3.5rem, 15vw, 10rem);
       line-height: 0.95;
+    }
+    #screen-logo {
+      padding: max(1rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right)) max(1rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
+    }
+    #screen-logo > p {
+      bottom: max(1rem, env(safe-area-inset-bottom));
+      max-width: calc(100vw - 2rem);
+      text-align: center;
+    }
+    .logo-presenter {
+      max-width: calc(100vw - 2rem);
+      font-size: clamp(0.55rem, 2.5vw, 0.75rem);
+      letter-spacing: clamp(0.08em, 0.08em + 0.5vw, 0.34em);
+    }
+    @media (max-height: 560px) {
+      #screen-logo {
+        justify-content: flex-start;
+        overflow-y: auto;
+      }
+      #screen-logo > .relative {
+        margin: auto;
+      }
     }
     @media (min-width: 640px) {
       .logo-main-title { font-size: 5.25rem; }
@@ -452,11 +476,53 @@
       bottom: max(1rem, env(safe-area-inset-bottom));
       min-height: 48px;
     }
+    #l3-bogota-playfield {
+      position: relative;
+    }
+    #screen-l3-bogota {
+      overflow: hidden;
+    }
+    #l3-bogota-briefing-overlay {
+      z-index: 20;
+      padding-bottom: max(1rem, env(safe-area-inset-bottom));
+    }
+    @media (max-width: 639px) {
+      #l3-bogota-playfield {
+        aspect-ratio: auto;
+        height: clamp(380px, 55dvh, 460px);
+        flex: 0 0 auto;
+      }
+      #l3-bogota-briefing-overlay {
+        gap: 0.55rem;
+        padding: 0.75rem 1rem max(1rem, env(safe-area-inset-bottom));
+      }
+      #l3-bogota-briefing-overlay p {
+        padding: 0.65rem;
+        font-size: 0.8rem;
+        line-height: 1.4;
+      }
+      #btn-l3-start-missile-wave {
+        position: relative;
+        z-index: 21;
+        flex: 0 0 auto;
+        min-height: 48px;
+        margin-bottom: 0.25rem;
+      }
+    }
+    @media (max-height: 650px) {
+      #screen-l3-bogota {
+        align-items: flex-start;
+        overflow-y: auto;
+        touch-action: pan-y;
+        overscroll-behavior: contain;
+      }
+    }
   </style>
 </head>
 <body class="relative w-screen h-[100dvh] overflow-hidden text-slate-100">
 
   <canvas id="game-canvas" class="fixed inset-0 w-full h-full z-0"></canvas>
+  <div id="narration-status" class="hidden fixed bottom-[max(0.75rem,env(safe-area-inset-bottom))] left-1/2 z-[55] -translate-x-1/2 rounded-full border border-cyan-300/30 bg-slate-950/75 px-3 py-1.5 text-[10px] font-semibold tracking-wide text-cyan-100/80 shadow-lg pointer-events-none" role="status" aria-live="polite">Escuchando narración...</div>
 
   <section id="screen-boot" class="fixed inset-0 z-[60] flex flex-col items-center justify-center p-5 sm:p-8" aria-label="Terminal de inicio MuchoPailas">
     <div id="boot-terminal-panel" class="max-h-[calc(100dvh-2rem)] w-full max-w-3xl overflow-y-auto border border-emerald-500/60 bg-black/90 p-5 sm:p-8 shadow-[0_0_30px_rgba(34,197,94,0.12)]">
@@ -467,19 +533,19 @@
       <div class="mb-6 text-xs leading-6 sm:text-sm">
         <div>PasteLeft (P) KAMO INDUSTRIES 1981-2032</div>
         <div>Iniciando terminal de carga...</div>
-        <div class="mt-2 font-bold text-[#ff2a2a]">SELECCIONES PRONTAMENTE…</div>
+        <div class="mt-2 font-bold text-[#ff2a2a]">SELECCIONE PRONTAMENTE…</div>
       </div>
       <div class="mb-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
         <button id="btn-boot-option-one" type="button" class="boot-start-button border border-emerald-400 bg-emerald-950/40 px-3 py-3 text-xs font-bold leading-relaxed text-emerald-200 hover:bg-emerald-900/70 focus:outline-none focus:ring-2 focus:ring-emerald-300 sm:text-sm">
-          Encriptación de discos duros con rescate de 1,2 Bitcóins por Giga prisionera
+          encriptación de discos duros con RESCATE de 1,2 Bitcóins por Giga prisionera
         </button>
         <button id="btn-boot-option-two" type="button" class="boot-start-button border border-emerald-400 bg-emerald-950/40 px-3 py-3 text-xs font-bold leading-relaxed text-emerald-200 hover:bg-emerald-900/70 focus:outline-none focus:ring-2 focus:ring-emerald-300 sm:text-sm">
-          Encriptación de discos con rescate de 1 Bitcóin* por Giga prisionera
+          encriptación de discos con RESCATE de 1 Bitcóin* por Giga prisionera
         </button>
       </div>
-      <p class="mb-4 text-[10px] text-slate-400">* Solo para socios prime</p>
+      <p class="mb-4 text-[10px] text-slate-400">* Solo para <span class="font-galactic font-black tracking-widest text-yellow-300">SOCIOS PRIME</span></p>
       <p class="mb-4 text-[10px] leading-relaxed text-slate-300 sm:text-xs">
-        Si actualizas, vas para atrás o cierras el explorador, lo inminente dará inicio. Mejor selección RAPIDO.
+        Si actualizas, vas para atrás o cierras el explorador, lo inminente dará inicio. Mejor selecciona RAPIDO.
         <span class="ml-1 font-bold text-[#ff2a2a]">Inicio en <span id="boot-countdown">10</span> segundos</span>
       </p>
       <pre id="boot-terminal-output" class="h-48 overflow-y-auto whitespace-pre-wrap break-all border-y border-emerald-950 py-3 text-[9px] leading-4 text-emerald-400 sm:h-56 sm:text-[11px]" aria-live="polite"></pre>
@@ -492,8 +558,8 @@
       <canvas id="boot-matrix-canvas" aria-hidden="true"></canvas>
       <div class="absolute inset-0 flex items-center justify-center p-5">
         <div class="boot-launch-panel w-full max-w-xl rounded-2xl px-6 py-8 text-center sm:px-10 sm:py-11">
-          <div class="mb-4 text-[10px] font-bold tracking-[0.32em] text-[#ff1a1a] sm:text-xs">INICIANDO.</div>
-          <h1 class="boot-launch-title font-arcade text-xl leading-relaxed sm:text-3xl">Lanzando HotOjivitas.</h1>
+          <div class="mb-4 text-[10px] font-bold tracking-[0.32em] text-[#ff1a1a] sm:text-xs">INICIANDO</div>
+          <h1 class="boot-launch-title font-arcade text-xl leading-relaxed sm:text-3xl"><span class="block">Lanzando</span><span class="block">Hot</span><span class="block">Ojivitas.</span></h1>
           <button id="btn-boot-launch" type="button" class="boot-launch-button mt-8 rounded-xl px-7 py-4 font-galactic text-sm font-black tracking-[0.16em] text-red-50 focus:outline-none focus:ring-2 focus:ring-red-300 focus:ring-offset-2 focus:ring-offset-black sm:text-base">
             MUCHOPAILAS
           </button>
@@ -572,7 +638,7 @@
           MUCHOPAILAS
         </div>
         <div class="mt-4 rounded-full border border-sky-300/70 bg-white/75 px-5 py-2 font-galactic text-[10px] font-bold tracking-[0.12em] text-slate-600 shadow-[0_4px_20px_rgba(14,165,233,0.1)] sm:text-xs">
-          Edition para el dia final.
+          Edition para el día final.
         </div>
       </div>
       <div id="logo-countdown" class="logo-countdown mt-5 font-black font-galactic text-transparent bg-clip-text bg-gradient-to-b from-amber-300 via-orange-500 to-rose-700 drop-shadow-[0_0_24px_rgba(249,115,22,0.55)]" aria-live="polite">1</div>
@@ -837,22 +903,31 @@
       </p>
 
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 w-full">
-        <button type="button" data-l2-weapon="Chacos" class="l2-weapon-choice-btn btn-arcade cursor-pointer p-4 rounded-2xl bg-slate-900 hover:bg-slate-800 border-2 border-cyan-400/60 flex flex-col items-center gap-2">
+        <button type="button" data-l2-weapon="Chacos" aria-pressed="false" aria-describedby="l2-weapon-selection-status" class="l2-weapon-choice-btn btn-arcade cursor-pointer p-4 rounded-2xl bg-slate-900 hover:bg-slate-800 border-2 border-cyan-400/60 flex flex-col items-center gap-2">
           <span class="text-3xl">🥢</span>
           <span class="font-galactic font-black text-base text-cyan-300">Chacos</span>
           <span class="text-xs text-slate-300">Golpe veloz encadenado tras ronroneo hipnótico.</span>
         </button>
 
-        <button type="button" data-l2-weapon="pataDcabra" class="l2-weapon-choice-btn btn-arcade cursor-pointer p-4 rounded-2xl bg-slate-900 hover:bg-slate-800 border-2 border-amber-400/60 flex flex-col items-center gap-2">
+        <button type="button" data-l2-weapon="pataDcabra" aria-pressed="false" aria-describedby="l2-weapon-selection-status" class="l2-weapon-choice-btn btn-arcade cursor-pointer p-4 rounded-2xl bg-slate-900 hover:bg-slate-800 border-2 border-amber-400/60 flex flex-col items-center gap-2">
           <span class="text-3xl">🗡️</span>
           <span class="font-galactic font-black text-base text-amber-300">pataDcabra</span>
           <span class="text-xs text-slate-300">Cuchillo italiano de precisión quirúrgica felina.</span>
         </button>
 
-        <button type="button" data-l2-weapon="Ambas" class="l2-weapon-choice-btn btn-arcade cursor-pointer p-4 rounded-2xl bg-slate-900 hover:bg-slate-800 border-2 border-pink-500/70 flex flex-col items-center gap-2">
+        <button type="button" data-l2-weapon="Ambas" aria-pressed="false" aria-describedby="l2-weapon-selection-status" class="l2-weapon-choice-btn btn-arcade cursor-pointer p-4 rounded-2xl bg-slate-900 hover:bg-slate-800 border-2 border-pink-500/70 flex flex-col items-center gap-2">
           <span class="text-3xl">⚡</span>
           <span class="font-galactic font-black text-base text-pink-400">Ambas</span>
           <span class="text-xs text-slate-300">Chacos + pataDcabra + garras letales de Gaspar.</span>
+        </button>
+      </div>
+
+      <div class="flex w-full max-w-xl flex-col items-center gap-3 border-t border-slate-700 pt-4">
+        <p id="l2-weapon-selection-status" class="text-xs text-slate-300" aria-live="polite">
+          Elige el arma de Gaspar. El combate comenzará sólo cuando pulses el botón.
+        </p>
+        <button id="btn-l2-start-fight" type="button" disabled class="btn-arcade w-full sm:w-auto cursor-pointer rounded-xl bg-gradient-to-r from-rose-600 to-amber-500 px-8 py-4 font-galactic text-sm font-black tracking-wider text-slate-950 shadow-lg disabled:cursor-not-allowed disabled:opacity-40">
+          ⚔️ COMENZAR BATALLA
         </button>
       </div>
     </div>
@@ -1132,7 +1207,7 @@
     </div>
   </section>
 
-  <section id="screen-l3-bogota" class="hidden fixed inset-0 z-40 flex items-center justify-center p-3 sm:p-4 bg-slate-950/95 overflow-y-auto">
+  <section id="screen-l3-bogota" class="hidden fixed inset-0 z-40 flex items-center justify-center p-3 sm:p-4 bg-slate-950/95">
     <div class="w-full max-w-5xl neon-panel rounded-2xl p-3 sm:p-4 flex flex-col gap-3">
       <div id="l3-bogota-hud" class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
         <div class="bg-slate-900/90 border border-cyan-400/40 rounded-xl px-3 py-2">
@@ -1153,7 +1228,7 @@
         </div>
       </div>
 
-      <div class="relative w-full aspect-video rounded-xl overflow-hidden border-2 border-cyan-400/50 bg-slate-950">
+      <div id="l3-bogota-playfield" class="relative w-full aspect-video rounded-xl overflow-hidden border-2 border-cyan-400/50 bg-slate-950">
         <canvas id="l3-bogota-canvas" width="960" height="540"></canvas>
 
         <div id="l3-bogota-briefing-overlay" class="absolute inset-0 bg-slate-950/85 backdrop-blur-sm flex flex-col items-center justify-center p-5 text-center gap-4 z-10">
@@ -1176,7 +1251,7 @@
 
       <div id="l3-bogota-controls" class="flex items-center justify-center gap-3">
         <button id="btn-l3-protect-shield" type="button" class="btn-arcade cursor-pointer w-full sm:w-auto px-10 py-4 rounded-2xl bg-gradient-to-r from-cyan-500 via-blue-500 to-pink-500 text-white font-galactic font-black text-sm sm:text-base tracking-wider border-2 border-cyan-200 shadow-[0_0_24px_rgba(34,211,238,0.5)]">
-          🛡️ BOTÓN 1 • PROTEGER (ESCUDO DE LA RUBIA)
+          🛡️ BOTÓN 1 • PROTEGER (ESCUDO DE CALIFORNIO 252, ALTAMENTE PROTECTOR)
         </button>
       </div>
     </div>
@@ -1423,6 +1498,175 @@ la carne se vuelve humo trágicamente.
           .replace(/[^a-z0-9]/g, '');
       }
 
+      class AssetManager {
+        constructor() {
+          this.imageCache = new Map();
+          this.audioCache = new Map();
+          this.audioTemplates = new Map();
+        }
+
+        _cacheKey(src) {
+          return String(src).toLowerCase();
+        }
+
+        loadImage(src) {
+          const key = this._cacheKey(src);
+          if (this.imageCache.has(key)) return this.imageCache.get(key);
+
+          const imagePromise = new Promise((resolve, reject) => {
+            const image = new Image();
+            let settled = false;
+            const timeoutId = setTimeout(() => {
+              finish(new Error(`Tiempo de espera agotado: ${src}`));
+              image.removeAttribute('src');
+            }, ASSET_LOAD_TIMEOUT_MS);
+            const finish = (error) => {
+              if (settled) return;
+              settled = true;
+              clearTimeout(timeoutId);
+              image.onload = null;
+              image.onerror = null;
+              if (error) reject(error);
+              else resolve(image);
+            };
+            image.onload = async () => {
+              if (!image.complete || image.naturalWidth <= 0 || image.naturalHeight <= 0) {
+                finish(new Error(`La imagen no es válida: ${src}`));
+                return;
+              }
+              try {
+                if (typeof image.decode === 'function') await image.decode();
+                finish();
+              } catch (error) {
+                finish(new Error(`No se pudo decodificar la imagen ${src}: ${error.message || error}`));
+              }
+            };
+            image.onerror = () => finish(new Error(`No se pudo cargar: ${src}`));
+            image.src = src;
+          }).catch((error) => {
+            this.imageCache.delete(key);
+            throw error;
+          });
+          this.imageCache.set(key, imagePromise);
+          return imagePromise;
+        }
+
+        loadAudio(src) {
+          const key = this._cacheKey(src);
+          if (this.audioCache.has(key)) return this.audioCache.get(key);
+
+          const audioPromise = new Promise((resolve, reject) => {
+            const audio = new Audio();
+            let settled = false;
+            const cleanup = () => {
+              clearTimeout(timeoutId);
+              audio.removeEventListener('loadedmetadata', onReady);
+              audio.removeEventListener('canplaythrough', onReady);
+              audio.removeEventListener('error', onError);
+            };
+            const finish = (error) => {
+              if (settled) return;
+              settled = true;
+              cleanup();
+              if (error) reject(error);
+              else resolve(audio);
+            };
+            const onReady = () => finish();
+            const onError = () => finish(new Error(`No se pudo cargar el audio: ${src}`));
+            const timeoutId = setTimeout(() => {
+              finish(new Error(`Tiempo de espera agotado: ${src}`));
+              audio.pause();
+              audio.removeAttribute('src');
+              audio.load();
+            }, ASSET_LOAD_TIMEOUT_MS);
+            audio.preload = 'metadata';
+            audio.addEventListener('loadedmetadata', onReady);
+            audio.addEventListener('canplaythrough', onReady);
+            audio.addEventListener('error', onError);
+            audio.src = src;
+            audio.load();
+          }).then((audio) => {
+            this.audioTemplates.set(key, audio);
+            return audio;
+          }).catch((error) => {
+            this.audioCache.delete(key);
+            throw error;
+          });
+          this.audioCache.set(key, audioPromise);
+          return audioPromise;
+        }
+
+        createAudio(src) {
+          const template = this.audioTemplates.get(this._cacheKey(src));
+          const audio = template ? template.cloneNode(true) : new Audio(src);
+          audio.currentTime = 0;
+          return audio;
+        }
+
+        createFallbackCanvas(label) {
+          const canvas = document.createElement('canvas');
+          canvas.width = 960;
+          canvas.height = 540;
+          const ctx = canvas.getContext('2d');
+          if (!ctx) throw new Error(`No se pudo crear el respaldo visual para ${label}.`);
+          const gradient = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+          gradient.addColorStop(0, '#0f172a');
+          gradient.addColorStop(1, '#164e63');
+          ctx.fillStyle = gradient;
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          ctx.strokeStyle = 'rgba(103, 232, 249, 0.75)';
+          ctx.lineWidth = 8;
+          ctx.strokeRect(20, 20, canvas.width - 40, canvas.height - 40);
+          ctx.fillStyle = '#cffafe';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.font = 'bold 34px sans-serif';
+          ctx.fillText('MUCHOPAILAS', canvas.width / 2, canvas.height / 2 - 38);
+          ctx.font = '22px sans-serif';
+          ctx.fillText(String(label).slice(0, 70), canvas.width / 2, canvas.height / 2 + 20, canvas.width - 100);
+          return canvas;
+        }
+      }
+
+      const voiceUtterances = new Set();
+      window.waitForVoiceEnd = function waitForVoiceEnd(utteranceOrText) {
+        if (!('speechSynthesis' in window) || !window.SpeechSynthesisUtterance) return Promise.resolve(false);
+        const utterance = typeof utteranceOrText === 'string'
+          ? new SpeechSynthesisUtterance(utteranceOrText.trim())
+          : utteranceOrText;
+        if (!(utterance instanceof SpeechSynthesisUtterance) || !utterance.text.trim()) return Promise.resolve(false);
+
+        return new Promise((resolve) => {
+          let settled = false;
+          const finish = (completed) => {
+            if (settled) return;
+            settled = true;
+            clearTimeout(timeoutId);
+            utterance.removeEventListener('end', onEnd);
+            utterance.removeEventListener('error', onError);
+            voiceUtterances.delete(utterance);
+            resolve(completed);
+          };
+          const onEnd = () => finish(true);
+          const onError = (event) => {
+            if (event.error !== 'canceled' && event.error !== 'interrupted') {
+              console.warn('La síntesis de voz terminó con un error.', event.error);
+            }
+            finish(false);
+          };
+          const estimatedTimeout = Math.min(90000, Math.max(8000, utterance.text.length * 170 + 5000));
+          const timeoutId = setTimeout(() => {
+            console.warn('La locución superó el tiempo de espera de seguridad.');
+            if (window.speechSynthesis.speaking && voiceUtterances.size === 1) window.speechSynthesis.cancel();
+            finish(false);
+          }, estimatedTimeout);
+          utterance.addEventListener('end', onEnd, { once: true });
+          utterance.addEventListener('error', onError, { once: true });
+          voiceUtterances.add(utterance);
+          window.speechSynthesis.speak(utterance);
+        });
+      };
+
       function drawImageContain(ctx, image, areaX, areaY, targetWidth, targetHeight) {
         const imageWidth = image.naturalWidth || image.width;
         const imageHeight = image.naturalHeight || image.height;
@@ -1614,7 +1858,7 @@ hasta que el sol expandido la Tierra devora.`;
         { badge: 'AÑO 10000 • 4nivel4year10000.jpg', keys: ['4nivel4year10000'], durationMs: 3000, text: 'diez mil años y seguimos junticos...', voiceText: 'diez mil años y seguimos junticos...', voiceRole: 'rubia', poemOnImage: false },
         { badge: 'AÑO 20K • 5nivel4year20K.jpg', keys: ['5nivel4year20k'], durationMs: 3000, text: 'Otro año mas, que felicidad', voiceText: 'Otro año mas, que felicidad', voiceRole: 'rubia', poemOnImage: false },
         { badge: 'AÑO 100K • 6nivel5year100K.jpg', keys: ['6nivel5year100k', '6nivel4year100k'], durationMs: 3000, text: 'que lindo atardecer...', voiceText: 'que lindo atardecer...', voiceRole: 'kamo', poemOnImage: false },
-        { badge: 'AÑO 69G • 7nivel4year69G.jpg', keys: ['7nivel4year69g'], durationMs: 3000, text: 'la galaxia entera nos queda chiquita...', voiceText: 'la galaxia entera nos queda chiquita...', voiceRole: 'kamo', poemOnImage: false },
+        { badge: 'AÑO 69G • 7nivel4year69G.jpg', keys: ['7nivel4year69g'], durationMs: 3000, text: 'que calor, se creció el sol', voiceText: 'que calor, se creció el sol', voiceRole: 'kamo', poemOnImage: false },
         { badge: 'AÑO 696G • 8nivel4year696G', keys: ['8nivel4year696g'], durationMs: 3000, text: 'afuera ropaaa', voiceText: 'afuera ropaaa', voiceRole: 'gaspar', poemOnImage: false },
         { badge: 'AÑO 1000G • 9nivel4year1000G', keys: ['9nivel4year1000g'], durationMs: 3000, text: 'Kamo cierra la puerta que hace calorcita', voiceText: 'Kamo cierra la puerta que hace calorcita', voiceRole: 'rubia', poemOnImage: false },
         { badge: 'AÑO 1 A LA 900 MIL • 10nivel4yearunoala900mil', keys: ['10nivel4yearunoala900mil'], durationMs: 3000, text: 'le bajo al aire acondicionao?', voiceText: 'le bajo al aire acondicionao?', voiceRole: 'gaspar', poemOnImage: false },
@@ -1633,6 +1877,9 @@ hasta que el sol expandido la Tierra devora.`;
 
           this.stage = 'loader';
 
+          this.assetManager = new AssetManager();
+          this.narrationPromise = null;
+          this.narrationPending = false;
           this.assetLoadState = 'idle';
           this.catalogStatus = {};
           REQUIRED_ASSET_CATALOG.forEach((item) => {
@@ -1708,6 +1955,7 @@ hasta que el sol expandido la Tierra devora.`;
           this.l2OnMarketEnded = null;
           this.l2StoryAutoTimer = null;
           this.l2MusicDelayTimer = null;
+          this.l2StorySceneToken = 0;
 
           // Audio Nivel 3
           this.l3IntroTimer = null;
@@ -1785,6 +2033,7 @@ hasta que el sol expandido la Tierra devora.`;
             storyList: L2_PRE_FIGHT_SCENES,
             storyIndex: 0,
             weapon: 'Ambas',
+            selectedWeapon: null,
             villainIndex: 0,
             villainHp: 100,
             villainMaxHp: 100,
@@ -1822,6 +2071,7 @@ hasta que el sol expandido la Tierra devora.`;
             asteroidBlastStartedAt: 0,
             storyIndex: 0,
             storyAutoTimer: null,
+            storyToken: 0,
             epilogueTimer: null,
             epilogueSceneToken: 0,
             epilogueImages: new Map(),
@@ -1853,6 +2103,7 @@ hasta que el sol expandido la Tierra devora.`;
           this.l4 = {
             sceneIndex: 0,
             sceneTimer: null,
+            sceneToken: 0,
             musicFallbackTimer: null,
             sceneImageToken: 0,
             musicStarted: false,
@@ -1991,106 +2242,65 @@ hasta que el sol expandido la Tierra devora.`;
 
         _probeImage(filename, onFound) {
           const src = this._archivoUrl(filename);
-          return new Promise((resolve, reject) => {
-            const probe = new Image();
-            let settled = false;
-            const finish = (error) => {
-              if (settled) return;
-              if (error) {
-                settled = true;
-                clearTimeout(timeoutId);
-                probe.onload = null;
-                probe.onerror = null;
-                reject(error);
-                return;
-              }
-
-              probe.onload = null;
-              probe.onerror = null;
-              Promise.resolve()
-                .then(() => onFound(src, probe))
-                .then(() => {
-                  if (settled) return;
-                  settled = true;
-                  clearTimeout(timeoutId);
-                  const failedIndex = window.failedAssets.indexOf(src);
-                  if (failedIndex !== -1) window.failedAssets.splice(failedIndex, 1);
-                  this.preloadedImages.set(src, probe);
-                  resolve();
-                }, (applyError) => {
-                  if (settled) return;
-                  recordFailedAsset(src);
-                  settled = true;
-                  clearTimeout(timeoutId);
-                  reject(applyError);
-                });
-            };
-            const timeoutId = setTimeout(() => {
-              recordFailedAsset(src);
-              finish(new Error(`Tiempo de espera agotado: ${src}`));
-              probe.src = '';
-            }, ASSET_LOAD_TIMEOUT_MS);
-            probe.onload = () => {
-              if (!probe.complete || probe.naturalWidth <= 0) {
-                recordFailedAsset(src);
-                finish(new Error(`La imagen no es válida: ${src}`));
-                return;
-              }
-              finish();
-            };
-            probe.onerror = () => {
-              recordFailedAsset(src);
-              finish(new Error(`No se pudo cargar: ${src}`));
-            };
-            probe.src = src;
+          return this.assetManager.loadImage(src).then((image) => {
+            return Promise.resolve(onFound(src, image)).then(() => {
+              const failedIndex = window.failedAssets.indexOf(src);
+              if (failedIndex !== -1) window.failedAssets.splice(failedIndex, 1);
+              this.preloadedImages.set(src, image);
+            });
+          }).catch((error) => {
+            recordFailedAsset(src);
+            throw error;
           });
         }
 
         _probeAudio(filename, onFound) {
           const src = this._archivoUrl(filename);
-          return new Promise((resolve, reject) => {
-            const audio = new Audio();
-            let settled = false;
-            const cleanup = () => {
-              clearTimeout(timeoutId);
-              audio.removeEventListener('loadedmetadata', onReady);
-              audio.removeEventListener('canplaythrough', onReady);
-              audio.onerror = null;
-            };
-            const finish = (error) => {
-              if (settled) return;
-              settled = true;
-              cleanup();
-              if (error) {
-                reject(error);
-                return;
-              }
-              try {
-                onFound(src);
-                resolve();
-              } catch (applyError) {
-                reject(applyError);
-              }
-            };
-            const onReady = () => finish();
-            const onError = () => {
-              recordFailedAsset(src);
-              finish(new Error(`No se pudo cargar: ${src}`));
-            };
-            const timeoutId = setTimeout(() => {
-              recordFailedAsset(src);
-              finish(new Error(`Tiempo de espera agotado: ${src}`));
-              audio.pause();
-              audio.removeAttribute('src');
-              audio.load();
-            }, ASSET_LOAD_TIMEOUT_MS);
-            audio.addEventListener('loadedmetadata', onReady, { once: true });
-            audio.addEventListener('canplaythrough', onReady, { once: true });
-            audio.onerror = onError;
-            audio.preload = 'metadata';
-            audio.src = src;
-            audio.load();
+          return this.assetManager.loadAudio(src).then(() => {
+            onFound(src);
+            const failedIndex = window.failedAssets.indexOf(src);
+            if (failedIndex !== -1) window.failedAssets.splice(failedIndex, 1);
+          }).catch((error) => {
+            recordFailedAsset(src);
+            throw error;
           });
+        }
+
+        _assetFilenameCandidates(filename) {
+          const match = filename.match(/\.(jpe?g|png)$/i);
+          if (!match) return [filename];
+          const alternatives = match[1].toLowerCase() === 'jpg' ? ['jpeg', 'png'] : ['jpg', 'png'];
+          return [filename, ...alternatives.map((extension) => `${filename.slice(0, -match[0].length)}.${extension}`)];
+        }
+
+        _isDrawableImage(image) {
+          return image instanceof HTMLCanvasElement ||
+            Boolean(image && image.complete && image.naturalWidth > 0 && image.naturalHeight > 0);
+        }
+
+        _applyCatalogVisualFallback(item) {
+          if (item.type !== 'image') return;
+          const fallbackCanvas = this.assetManager.createFallbackCanvas(item.label);
+          const fallbackUrl = fallbackCanvas.toDataURL('image/png');
+          this.preloadedImages.set(fallbackUrl, fallbackCanvas);
+          if (item.id === 'n1-intro') this.assets.intro = fallbackUrl;
+          else if (item.id.startsWith('n1-s')) this.assets.slides[Number(item.id.replace('n1-s', ''))] = fallbackUrl;
+          else if (item.id.startsWith('n2-')) {
+            this.assets.l2Scenes[normalizeKey(item.label)] = fallbackUrl;
+            item.candidates.forEach((candidate) => {
+              this.assets.l2Scenes[normalizeKey(candidate)] = fallbackUrl;
+            });
+          } else if (item.id.startsWith('n3-')) {
+            this.assets.l3Scenes[normalizeKey(item.label)] = fallbackUrl;
+            item.candidates.forEach((candidate) => {
+              this.assets.l3Scenes[normalizeKey(candidate)] = fallbackUrl;
+            });
+          } else if (item.id.startsWith('n4-')) {
+            this.assets.l4Scenes[normalizeKey(item.label)] = fallbackUrl;
+            item.candidates.forEach((candidate) => {
+              this.assets.l4Scenes[normalizeKey(candidate)] = fallbackUrl;
+            });
+          }
         }
 
         _applyAssetUrlByCatalogId(catalogId, url, image) {
@@ -2156,20 +2366,26 @@ hasta que el sol expandido la Tierra devora.`;
 
         async _loadCatalogAsset(item, onFound) {
           let lastError = null;
+          const filenames = item.type === 'image'
+            ? this._assetFilenameCandidates(item.candidates[0])
+            : item.candidates;
           for (let attempt = 1; attempt <= ASSET_LOAD_RETRY_LIMIT; attempt++) {
-            try {
-              const filename = item.candidates[0];
-              if (item.type === 'audio') await this._probeAudio(filename, onFound);
-              else await this._probeImage(filename, onFound);
-              const src = this._archivoUrl(filename);
-              const failedIndex = window.failedAssets.indexOf(src);
-              if (failedIndex !== -1) window.failedAssets.splice(failedIndex, 1);
-              return { loaded: true, error: null };
-            } catch (error) {
-              lastError = error;
-              if (attempt < ASSET_LOAD_RETRY_LIMIT) {
-                await new Promise((resolve) => setTimeout(resolve, ASSET_LOAD_RETRY_DELAY_MS));
+            for (const filename of filenames) {
+              try {
+                if (item.type === 'audio') await this._probeAudio(filename, onFound);
+                else await this._probeImage(filename, onFound);
+                filenames.forEach((candidate) => {
+                  const failedPath = this._archivoUrl(candidate);
+                  const failedIndex = window.failedAssets.indexOf(failedPath);
+                  if (failedIndex !== -1) window.failedAssets.splice(failedIndex, 1);
+                });
+                return { loaded: true, error: null };
+              } catch (error) {
+                lastError = error;
               }
+            }
+            if (attempt < ASSET_LOAD_RETRY_LIMIT) {
+              await new Promise((resolve) => setTimeout(resolve, ASSET_LOAD_RETRY_DELAY_MS));
             }
           }
           return { loaded: false, error: lastError };
@@ -2193,7 +2409,10 @@ hasta que el sol expandido la Tierra devora.`;
               const result = await this._loadCatalogAsset(item, onFound);
               completed++;
               if (result.loaded) found++;
-              else if (!window.failedAssets.includes(src)) recordFailedAsset(src);
+              else {
+                if (!window.failedAssets.includes(src)) recordFailedAsset(src);
+                this._applyCatalogVisualFallback(item);
+              }
               if (onProgress) onProgress(item, result.loaded, completed, found, total, result.error);
             }
           };
@@ -2236,29 +2455,13 @@ hasta que el sol expandido la Tierra devora.`;
               this._renderAssetChecklist();
             };
 
-            if (isImage) {
-              const image = new Image();
-              image.onload = () => {
-                try {
-                  if (!image.complete || image.naturalWidth <= 0) {
-                    recordFailedAsset(url);
-                    console.warn(`La imagen manual no es válida: ${url}`);
-                    return;
-                  }
-                  applyFile(image);
-                } catch (error) {
-                  recordFailedAsset(url);
-                  console.error(`No se pudo procesar el archivo manual ${url}.`, error);
-                }
-              };
-              image.onerror = () => {
-                recordFailedAsset(url);
-                console.warn(`No se pudo cargar el archivo manual ${url}.`);
-              };
-              image.src = url;
-            } else {
-              applyFile();
-            }
+            const loadedAsset = isImage
+              ? this.assetManager.loadImage(url).then((image) => applyFile(image))
+              : this.assetManager.loadAudio(url).then(() => applyFile());
+            loadedAsset.catch((error) => {
+              recordFailedAsset(url);
+              console.error(`No se pudo validar el archivo manual ${file.name}.`, error);
+            });
           });
         }
 
@@ -2658,9 +2861,14 @@ hasta que el sol expandido la Tierra devora.`;
           bindFastAction(document.getElementById('btn-l2-story-next'), () => this._advanceL2StoryScene());
           bindFastAction(document.getElementById('btn-l2-story-prev'), () => this._prevL2StoryScene());
           document.querySelectorAll('.l2-weapon-choice-btn').forEach((btn) => {
-            bindFastAction(btn, () => {
-              this._startL2StreetFight(btn.getAttribute('data-l2-weapon') || 'Ambas');
+            bindFastAction(btn, (event) => {
+              event.stopPropagation();
+              this._selectL2Weapon(btn.getAttribute('data-l2-weapon'));
             });
+          });
+          bindFastAction(document.getElementById('btn-l2-start-fight'), (event) => {
+            event.stopPropagation();
+            this._confirmL2WeaponSelection();
           });
           bindFastAction(document.getElementById('btn-l2-purr'), () => this._triggerL2HypnoticPurr());
           bindFastAction(document.getElementById('btn-l2-claw-attack'), () => this._triggerL2ClawAttack());
@@ -2717,6 +2925,7 @@ hasta que el sol expandido la Tierra devora.`;
           });
 
           bindFastAction(document.getElementById('btn-l3-ready-fight-gaspar'), () => {
+            if (this.narrationPending) return;
             if (!this.l3.selectedKamoWeapon || !this.l3.selectedGasparWeapon) return;
             this._openL3BogotaDefenseScene();
           });
@@ -2860,7 +3069,7 @@ hasta que el sol expandido la Tierra devora.`;
         }
 
         _startBootCountdown() {
-          const warning = 'Si actualizas, vas para atrás o cierras el explorador, lo inminente dará inicio. Mejor selección RAPIDO.';
+          const warning = 'Si actualizas, vas para atrás o cierras el explorador, lo inminente dará inicio. Mejor selecciona RAPIDO.';
           const countdown = document.getElementById('boot-countdown');
           const deadline = performance.now() + 10000;
           if (window.speechSynthesis) {
@@ -2898,6 +3107,7 @@ hasta que el sol expandido la Tierra devora.`;
           this._stopBootCountdown();
           this.bootStarted = true;
           const requestId = ++this.bootRequestId;
+          this._stopSpeech();
           this._unlockAudio();
 
           const bootScreen = document.getElementById('screen-boot');
@@ -2957,9 +3167,9 @@ hasta que el sol expandido la Tierra devora.`;
               this.bootInterval = null;
             }
             const missing = result.failed;
-            terminalEntries.push({ text: 'INICIANDO MUCHO PAILAS', failed: false });
+            terminalEntries.push({ text: 'INICIANDO', failed: false });
             renderTerminal();
-            status.textContent = 'INICIANDO MUCHO PAILAS';
+            status.textContent = 'INICIANDO';
             status.className = 'mt-3 min-h-5 text-xs text-emerald-300 sm:text-sm';
             this.bootStarted = false;
             this.bootComplete = true;
@@ -3482,14 +3692,17 @@ hasta que el sol expandido la Tierra devora.`;
           this.rhythm.startTime = this.track1StartTime;
 
           if (this.assets.track1Url) {
-            const audio = new Audio(this.assets.track1Url);
+            const audio = this.assetManager.createAudio(this.assets.track1Url);
             this.track1Audio = audio;
             audio.addEventListener('ended', () => this._onTrack1Ended());
             audio.play().then(() => {
               if (this.track1Audio !== audio || this.stage !== 'walk') return;
               this.track1StartTime = performance.now() / 1000 - audio.currentTime;
               this.rhythm.startTime = this.track1StartTime;
-            }).catch(() => this._startFallbackTrackSynth());
+            }).catch((error) => {
+              console.warn('No se pudo reproducir la pista del Nivel 1; se activará su respaldo sintetizado.', error);
+              this._startFallbackTrackSynth();
+            });
           } else {
             this._startFallbackTrackSynth();
           }
@@ -3531,26 +3744,16 @@ hasta que el sol expandido la Tierra devora.`;
         }
 
         _speakSpanish(text, opts = {}) {
-          if (!('speechSynthesis' in window)) return false;
+          if (!('speechSynthesis' in window) || !window.SpeechSynthesisUtterance) return Promise.resolve(false);
           const onEnd = typeof opts.onEnd === 'function' ? opts.onEnd : null;
           try {
-            window.speechSynthesis.cancel();
             const clean = String(text || '').replace(/[«»"']/g, '').trim();
-            if (!clean) return false;
+            if (!clean) return Promise.resolve(false);
+            this._stopSpeech();
             const utter = new SpeechSynthesisUtterance(clean);
             utter.lang = opts.lang || 'es-CO';
             const voices = window.speechSynthesis.getVoices();
             const esVoices = voices.filter((v) => v.lang && v.lang.toLowerCase().startsWith('es'));
-            let completed = false;
-            const finish = () => {
-              if (completed) return;
-              completed = true;
-              if (onEnd) onEnd();
-            };
-            if (onEnd) {
-              utter.addEventListener('end', finish, { once: true });
-              utter.addEventListener('error', finish, { once: true });
-            }
 
             if (opts.female) {
               const fem = esVoices.find((v) => /female|mujer|paulina|monica|helena|sabina|laura|lucia|marisol|camila|sofia|isabella/i.test(v.name))
@@ -3573,18 +3776,21 @@ hasta que el sol expandido la Tierra devora.`;
               utter.rate = 0.96;
               utter.pitch = 0.94;
             }
-            window.speechSynthesis.speak(utter);
-            return true;
-          } catch (e) {
+            const narration = this._trackNarration(window.waitForVoiceEnd(utter));
+            if (onEnd) narration.then(onEnd);
+            return narration;
+          } catch (error) {
+            console.error('No se pudo iniciar la síntesis de voz.', error);
+            this._setNarrationStatus(false);
             if (onEnd) onEnd();
-            return false;
+            return Promise.resolve(false);
           }
         }
 
         _speakDualFear(text) {
-          if (!('speechSynthesis' in window) || !text) return;
+          if (!('speechSynthesis' in window) || !window.SpeechSynthesisUtterance || !text) return Promise.resolve(false);
           try {
-            window.speechSynthesis.cancel();
+            this._stopSpeech();
             const voices = window.speechSynthesis.getVoices();
             const esVoices = voices.filter((v) => v.lang && v.lang.toLowerCase().startsWith('es'));
             const male = esVoices.find((v) => /male|hombre|jorge|diego|carlos|pablo|juan/i.test(v.name));
@@ -3601,14 +3807,52 @@ hasta que el sol expandido la Tierra devora.`;
             uGaspar.pitch = 1.48;
             uGaspar.rate = 1.08;
 
-            window.speechSynthesis.speak(uKamo);
-            window.speechSynthesis.speak(uGaspar);
-          } catch (e) {}
+            const narration = window.waitForVoiceEnd(uKamo).then(() => window.waitForVoiceEnd(uGaspar));
+            return this._trackNarration(narration);
+          } catch (error) {
+            console.error('No se pudo iniciar la locución dual.', error);
+            this._setNarrationStatus(false);
+            return Promise.resolve(false);
+          }
+        }
+
+        _trackNarration(promise) {
+          const tracked = Promise.resolve(promise);
+          this.narrationPromise = tracked;
+          this.narrationPending = true;
+          this._setNarrationStatus(true);
+          tracked.then(() => {
+            if (this.narrationPromise !== tracked) return;
+            this.narrationPromise = null;
+            this.narrationPending = false;
+            this._setNarrationStatus(false);
+          }, (error) => {
+            console.error('La locución no pudo finalizar correctamente.', error);
+            if (this.narrationPromise !== tracked) return;
+            this.narrationPromise = null;
+            this.narrationPending = false;
+            this._setNarrationStatus(false);
+          });
+          return tracked;
+        }
+
+        _setNarrationStatus(isVisible) {
+          const status = document.getElementById('narration-status');
+          if (status) status.classList.toggle('hidden', !isVisible);
         }
 
         _stopSpeech() {
-          if ('speechSynthesis' in window) {
-            try { window.speechSynthesis.cancel(); } catch (e) {}
+          const shouldCancel = this.narrationPending || voiceUtterances.size > 0 ||
+            ('speechSynthesis' in window && window.speechSynthesis.speaking);
+          this.narrationPromise = null;
+          this.narrationPending = false;
+          this._setNarrationStatus(false);
+          if (shouldCancel && 'speechSynthesis' in window) {
+            try {
+              window.speechSynthesis.cancel();
+            } catch (error) {
+              console.warn('No se pudo limpiar la cola de voz al cambiar de escena.', error);
+            }
           }
         }
 
@@ -3681,7 +3925,7 @@ hasta que el sol expandido la Tierra devora.`;
           if (this.l2MarketAudio && !this.l2MarketAudio.paused) return;
 
           if (!this.l2MarketAudio) {
-            this.l2MarketAudio = new Audio(this.l2MarketTrackUrl);
+            this.l2MarketAudio = this.assetManager.createAudio(this.l2MarketTrackUrl);
             this.l2MarketAudio.loop = false;
             this.l2MarketAudio.volume = 0.9;
             this.l2MarketAudio.addEventListener('ended', () => {
@@ -3693,7 +3937,10 @@ hasta que el sol expandido la Tierra devora.`;
               }
             });
           }
-          this.l2MarketAudio.play().catch(() => { this.l2MarketAudio = null; });
+          this.l2MarketAudio.play().catch((error) => {
+            console.warn('No se pudo reproducir la pista del Nivel 2.', error);
+            this.l2MarketAudio = null;
+          });
         }
 
         _stopL2MarketTrack() {
@@ -3777,11 +4024,14 @@ hasta que el sol expandido la Tierra devora.`;
           if (!this.l3Track1Url) return;
           if (this.l3TrackAudio && !this.l3TrackAudio.paused) return;
           if (!this.l3TrackAudio) {
-            this.l3TrackAudio = new Audio(this.l3Track1Url);
+            this.l3TrackAudio = this.assetManager.createAudio(this.l3Track1Url);
             this.l3TrackAudio.loop = false;
             this.l3TrackAudio.volume = 0.9;
           }
-          this.l3TrackAudio.play().catch(() => { this.l3TrackAudio = null; });
+          this.l3TrackAudio.play().catch((error) => {
+            console.warn('No se pudo reproducir la pista 1 del Nivel 3.', error);
+            this.l3TrackAudio = null;
+          });
         }
 
         _playL3Track2(onEnded) {
@@ -3790,7 +4040,7 @@ hasta que el sol expandido la Tierra devora.`;
             this.l3.epilogueTimer = setTimeout(() => { if (typeof onEnded === 'function') onEnded(); }, 6500);
             return;
           }
-          this.l3TrackAudio = new Audio(this.l3Track2Url);
+          this.l3TrackAudio = this.assetManager.createAudio(this.l3Track2Url);
           this.l3TrackAudio.loop = false;
           this.l3TrackAudio.volume = 0.92;
           this.l3TrackAudio.addEventListener('ended', () => {
@@ -3798,6 +4048,7 @@ hasta que el sol expandido la Tierra devora.`;
             if (typeof onEnded === 'function') onEnded();
           });
           this.l3TrackAudio.play().catch(() => {
+            console.warn('No se pudo reproducir la pista 2 del Nivel 3; se usará su duración de respaldo.');
             this.l3.epilogueTimer = setTimeout(() => { if (typeof onEnded === 'function') onEnded(); }, 6500);
           });
         }
@@ -3833,7 +4084,7 @@ hasta que el sol expandido la Tierra devora.`;
           }
 
           try {
-            const audio = new Audio(this.l4Track1Url);
+            const audio = this.assetManager.createAudio(this.l4Track1Url);
             this.l4TrackAudio = audio;
             audio.loop = false;
             audio.volume = 0.92;
@@ -4152,6 +4403,7 @@ hasta que el sol expandido la Tierra devora.`;
 
         _nextSlide() {
           if (this.stage !== 'gallery_m3' && this.stage !== 'gallery_m4') return;
+          if (this.narrationPending) return;
           this._stopSpeech();
           this.slideIndex++;
           if (this.slideIndex < this.activeSlides.length) {
@@ -4188,9 +4440,9 @@ hasta que el sol expandido la Tierra devora.`;
           return {
             isMobile,
             spriteSize: isMobile ? Math.min(width * 0.28, 135) : 148,
-            kamoX: isMobile ? width * 0.18 : width * 0.59,
-            ratX: isMobile ? width * 0.82 : width * 0.27,
-            gasparX: isMobile ? width * 0.88 : width * 0.74
+            kamoX: isMobile ? width * 0.2 : width * 0.38,
+            ratX: isMobile ? width * 0.72 : width * 0.66,
+            gasparX: isMobile ? width * 0.39 : width * 0.2
           };
         }
 
@@ -4240,7 +4492,7 @@ hasta que el sol expandido la Tierra devora.`;
           }
           if (this.selectedWeapon === 'maxhete' || this.selectedWeapon === 'ambos') {
             this.bullets.push({
-              x: layout.isMobile ? layout.kamoX + (ratX - layout.kamoX) * 0.65 : this.width * 0.59 - 40,
+              x: layout.kamoX + (ratX - layout.kamoX) * 0.65,
               y: groundY - 64,
               targetX: ratX + 40
             });
@@ -4286,6 +4538,7 @@ hasta que el sol expandido la Tierra devora.`;
         _startLevel2(baseScoreFromN1 = 600) {
           this._prepareLevelStart();
           this._hideAllScreens();
+          this._resetL2WeaponSelection();
           this.l2.cfScore = baseScoreFromN1 > 0 ? baseScoreFromN1 : 600;
           this.l2.storyList = L2_PRE_FIGHT_SCENES;
           this.l2.storyIndex = 0;
@@ -4294,7 +4547,44 @@ hasta que el sol expandido la Tierra devora.`;
           this._renderL2StoryScene();
         }
 
+        _resetL2WeaponSelection() {
+          this.l2.selectedWeapon = null;
+          document.querySelectorAll('.l2-weapon-choice-btn').forEach((button) => {
+            button.setAttribute('aria-pressed', 'false');
+            button.classList.remove('ring-4', 'ring-white/80', 'scale-[1.02]');
+          });
+          document.getElementById('l2-weapon-selection-status').textContent =
+            'Elige el arma de Gaspar. El combate comenzará sólo cuando pulses el botón.';
+          document.getElementById('btn-l2-start-fight').disabled = true;
+        }
+
+        _selectL2Weapon(weapon) {
+          if (this.stage !== 'l2_weapon') return;
+          if (!['Chacos', 'pataDcabra', 'Ambas'].includes(weapon)) {
+            console.warn('No se reconoce el arma seleccionada para Gaspar.', weapon);
+            return;
+          }
+
+          this.l2.selectedWeapon = weapon;
+          document.querySelectorAll('.l2-weapon-choice-btn').forEach((button) => {
+            const selected = button.getAttribute('data-l2-weapon') === weapon;
+            button.setAttribute('aria-pressed', String(selected));
+            button.classList.toggle('ring-4', selected);
+            button.classList.toggle('ring-white/80', selected);
+            button.classList.toggle('scale-[1.02]', selected);
+          });
+          document.getElementById('l2-weapon-selection-status').textContent =
+            `Arma seleccionada: ${weapon}. Cuando estés listo, pulsa «COMENZAR BATALLA».`;
+          document.getElementById('btn-l2-start-fight').disabled = false;
+        }
+
+        _confirmL2WeaponSelection() {
+          if (this.stage !== 'l2_weapon' || !this.l2.selectedWeapon) return;
+          this._startL2StreetFight(this.l2.selectedWeapon);
+        }
+
         _clearL2StoryTimers() {
+          this.l2StorySceneToken++;
           if (this.l2StoryAutoTimer) { clearTimeout(this.l2StoryAutoTimer); this.l2StoryAutoTimer = null; }
           if (this.l2MusicDelayTimer) { clearTimeout(this.l2MusicDelayTimer); this.l2MusicDelayTimer = null; }
         }
@@ -4311,6 +4601,7 @@ hasta que el sol expandido la Tierra devora.`;
 
         _renderL2StoryScene() {
           this._clearL2StoryTimers();
+          const sceneToken = this.l2StorySceneToken;
           const scene = this.l2.storyList[this.l2.storyIndex];
           if (!scene) return;
 
@@ -4342,9 +4633,10 @@ hasta que el sol expandido la Tierra devora.`;
             imgEl.removeAttribute('src');
           }
 
-          if (scene.voiceText) {
-            this._speakSpanish(scene.voiceText, { female: Boolean(scene.femaleVoice), lang: 'es-ES' });
-          } else {
+          const narration = scene.voiceText
+            ? this._speakSpanish(scene.voiceText, { female: Boolean(scene.femaleVoice), lang: 'es-ES' })
+            : Promise.resolve(false);
+          if (!scene.voiceText) {
             this._stopSpeech();
           }
 
@@ -4355,12 +4647,17 @@ hasta que el sol expandido la Tierra devora.`;
           if (scene.autoAdvanceMs) {
             autoBadge.classList.remove('hidden');
             this.l2StoryAutoTimer = setTimeout(() => {
-              if (scene.waitMusicEnd) {
-                if (this.l2MarketAudio && !this.l2MarketAudio.paused) return;
-                this._openL2FinalSummary();
-              } else {
-                this._advanceL2StoryScene();
-              }
+              this.l2StoryAutoTimer = null;
+              Promise.resolve(narration).then(() => {
+                if (this.stage !== 'l2_story' || sceneToken !== this.l2StorySceneToken ||
+                    this.l2.storyList[this.l2.storyIndex] !== scene) return;
+                if (scene.waitMusicEnd) {
+                  if (this.l2MarketAudio && !this.l2MarketAudio.paused) return;
+                  this._openL2FinalSummary();
+                } else {
+                  this._advanceL2StoryScene();
+                }
+              });
             }, scene.autoAdvanceMs);
           } else {
             autoBadge.classList.add('hidden');
@@ -4369,6 +4666,7 @@ hasta que el sol expandido la Tierra devora.`;
 
         _advanceL2StoryScene() {
           if (this.stage !== 'l2_story') return;
+          if (this.narrationPending) return;
           this._clearL2StoryTimers();
           this._stopSpeech();
           if (this.l2.storyList === L2_PRE_FIGHT_SCENES && this.l2.storyIndex === 0) this._stopL2Intro80sSuspense();
@@ -4391,6 +4689,7 @@ hasta que el sol expandido la Tierra devora.`;
 
         _prevL2StoryScene() {
           if (this.stage !== 'l2_story') return;
+          if (this.narrationPending) return;
           this._clearL2StoryTimers();
           this._stopSpeech();
           if (this.l2.storyIndex > 0) {
@@ -4400,6 +4699,7 @@ hasta que el sol expandido la Tierra devora.`;
         }
 
         _startL2StreetFight(selectedWeapon) {
+          if (this.stage !== 'l2_weapon' || selectedWeapon !== this.l2.selectedWeapon) return;
           this.l2.weapon = selectedWeapon;
           this.l2.villainIndex = 0;
           this.l2.purrWaves = [];
@@ -4647,6 +4947,7 @@ hasta que el sol expandido la Tierra devora.`;
         }
 
         _clearL3StoryTimers() {
+          this.l3.storyToken++;
           if (this.l3.storyAutoTimer) { clearTimeout(this.l3.storyAutoTimer); this.l3.storyAutoTimer = null; }
           if (this.l3.epilogueTimer) { clearTimeout(this.l3.epilogueTimer); this.l3.epilogueTimer = null; }
         }
@@ -5116,6 +5417,7 @@ hasta que el sol expandido la Tierra devora.`;
 
         _renderL3StoryScene() {
           this._clearL3StoryTimers();
+          const sceneToken = this.l3.storyToken;
           const scene = L3_STORY_SCENES[this.l3.storyIndex];
           if (!scene) return;
 
@@ -5149,19 +5451,25 @@ hasta que el sol expandido la Tierra devora.`;
             textBox.classList.add('hidden');
           }
 
-          if (scene.voiceText) {
-            this._speakSpanish(scene.voiceText, { female: scene.voiceGender === 'female', lang: 'es-ES' });
-          } else {
+          const sceneIndex = this.l3.storyIndex;
+          const narration = scene.voiceText
+            ? this._speakSpanish(scene.voiceText, { female: scene.voiceGender === 'female', lang: 'es-ES' })
+            : Promise.resolve(false);
+          if (!scene.voiceText) {
             this._stopSpeech();
           }
 
           this.l3.storyAutoTimer = setTimeout(() => {
-            if (this.l3.storyIndex + 1 < L3_STORY_SCENES.length) {
-              this.l3.storyIndex++;
-              this._renderL3StoryScene();
-            } else {
-              this._goToL3WeaponSelection();
-            }
+            this.l3.storyAutoTimer = null;
+            Promise.resolve(narration).then(() => {
+              if (this.stage !== 'l3_story' || sceneToken !== this.l3.storyToken || this.l3.storyIndex !== sceneIndex) return;
+              if (sceneIndex + 1 < L3_STORY_SCENES.length) {
+                this.l3.storyIndex++;
+                this._renderL3StoryScene();
+              } else {
+                this._goToL3WeaponSelection();
+              }
+            });
           }, scene.durationMs);
         }
 
@@ -5368,7 +5676,7 @@ hasta que el sol expandido la Tierra devora.`;
           const gFrame = animatedFrame(this.l3Sprites.gasparScared);
           if (gFrame) {
             drawAlignedFrame(gFrame, 56, 64);
-          }
+          } else this._drawFallbackCharacter(ctx, 0, 0, '#475569', '#22d3ee', 62, 'cat', timeSec);
           ctx.restore();
 
           ctx.save();
@@ -5376,7 +5684,7 @@ hasta que el sol expandido la Tierra devora.`;
           const kFrame = animatedFrame(this.l3Sprites.kamoScared);
           if (kFrame) {
             drawAlignedFrame(kFrame, 72, 98);
-          }
+          } else this._drawFallbackCharacter(ctx, 0, 0, '#1d4ed8', '#facc15', 96, 'human', timeSec);
           ctx.restore();
 
           ctx.save();
@@ -5387,7 +5695,7 @@ hasta que el sol expandido la Tierra devora.`;
           const rFrame = animatedFrame(rFrames);
           if (rFrame) {
             drawAlignedFrame(rFrame, 76, 102);
-          }
+          } else this._drawFallbackCharacter(ctx, 0, 0, '#be185d', '#67e8f9', 100, 'human', timeSec);
           ctx.restore();
 
           if (b.rubiaShoutTimer > 0) {
@@ -5522,26 +5830,16 @@ hasta que el sol expandido la Tierra devora.`;
               const blackoutEl = document.getElementById('l3-bogota-blackout-overlay');
               blackoutEl.classList.remove('hidden');
               const recapPhrase = 'guau que rapido paso todo, repasemos lo sucedido los ultimos instantes del cataclismo';
+              const narration = this._speakSpanish(recapPhrase, { female: true, lang: 'es-ES' });
               let recapFinished = false;
-              let voiceFallbackTimer = null;
               const finishRecapVoice = () => {
                 if (recapFinished) return;
                 recapFinished = true;
-                if (voiceFallbackTimer !== null) {
-                  clearTimeout(voiceFallbackTimer);
-                  this.levelTimeouts.delete(voiceFallbackTimer);
-                }
                 this._scheduleLevelTimeout(() => {
                   if (this.stage === 'l3_bogota') this._startL3EpilogueSequence();
                 }, 2000);
               };
-              const estimatedVoiceMs = Math.max(5000, recapPhrase.split(/\s+/).length * 500);
-              voiceFallbackTimer = this._scheduleLevelTimeout(finishRecapVoice, estimatedVoiceMs);
-              this._speakSpanish(recapPhrase, {
-                female: true,
-                lang: 'es-ES',
-                onEnd: finishRecapVoice
-              });
+              Promise.resolve(narration).then(finishRecapVoice);
             }
           }
         }
@@ -5815,23 +6113,25 @@ hasta que el sol expandido la Tierra devora.`;
           ctx.fillRect(0, 0, canvas.width, canvas.height);
           const drawImage = (image) => {
             if (token !== this.l3.epilogueSceneToken || this.stage !== 'l3_epilogue') return;
-            if (!image.complete || image.naturalWidth <= 0) return;
+            if (!this._isDrawableImage(image)) return;
             drawImageContain(ctx, image, 0, 0, canvas.width, canvas.height);
           };
 
           if (assetUrl) {
             const image = this.l3.epilogueImages.get(assetUrl) || this.preloadedImages.get(assetUrl);
-            if (image && image.complete && image.naturalWidth > 0) drawImage(image);
+            if (this._isDrawableImage(image)) drawImage(image);
             else console.warn(`Nivel 3: la imagen ${scene.badge} no está disponible en la precarga.`);
           }
 
+          let narration;
           if (scene.voiceMode === 'dual') {
-            this._speakDualFear(scene.voiceText);
+            narration = this._speakDualFear(scene.voiceText);
           } else if (scene.voiceMode === 'gaspar') {
-            this._speakSpanish(scene.voiceText, { gaspar: true, lang: 'es-ES' });
+            narration = this._speakSpanish(scene.voiceText, { gaspar: true, lang: 'es-ES' });
           } else {
-            this._speakSpanish(scene.voiceText, { female: scene.voiceMode === 'female', lang: 'es-ES' });
+            narration = this._speakSpanish(scene.voiceText, { female: scene.voiceMode === 'female', lang: 'es-ES' });
           }
+          return narration;
         }
 
         _preloadL3FlashbackImages() {
@@ -5862,8 +6162,14 @@ hasta que el sol expandido la Tierra devora.`;
           document.getElementById('l3-epilogue-dark-poem-wrapper').classList.add('hidden');
           document.getElementById('l3-epilogue-scene-wrapper').classList.remove('hidden');
           const scene = L3_FLASHBACK_SCENES[idx];
-          this._renderL3EpilogueSlide(scene, true);
-          this.l3.epilogueTimer = setTimeout(() => this._playL3FlashbackScene(idx + 1), scene.durationMs);
+          const narration = this._renderL3EpilogueSlide(scene, true);
+          const token = this.l3.epilogueSceneToken;
+          this.l3.epilogueTimer = setTimeout(() => {
+            this.l3.epilogueTimer = null;
+            Promise.resolve(narration).then(() => {
+              if (this.stage === 'l3_epilogue' && token === this.l3.epilogueSceneToken) this._playL3FlashbackScene(idx + 1);
+            });
+          }, scene.durationMs);
         }
 
         _playL3AsteroidPoemPhase() {
@@ -5887,8 +6193,14 @@ hasta que el sol expandido la Tierra devora.`;
           }
           document.getElementById('l3-epilogue-scene-wrapper').classList.remove('hidden');
           const scene = L3_POST_BLAST_SCENES[idx];
-          this._renderL3EpilogueSlide(scene, false);
-          this.l3.epilogueTimer = setTimeout(() => this._playL3PostBlastScene(idx + 1), scene.durationMs);
+          const narration = this._renderL3EpilogueSlide(scene, false);
+          const token = this.l3.epilogueSceneToken;
+          this.l3.epilogueTimer = setTimeout(() => {
+            this.l3.epilogueTimer = null;
+            Promise.resolve(narration).then(() => {
+              if (this.stage === 'l3_epilogue' && token === this.l3.epilogueSceneToken) this._playL3PostBlastScene(idx + 1);
+            });
+          }, scene.durationMs);
         }
 
         _showL3GameOverScreen() {
@@ -5902,11 +6214,13 @@ hasta que el sol expandido la Tierra devora.`;
           document.getElementById('l3-gameover-click-hint').classList.remove('hidden');
           document.getElementById('l3-level4-epilogue-reveal').classList.remove('hidden');
           document.getElementById('l3-epilogue-gameover-wrapper').classList.remove('hidden');
-          this._speakSpanish('Juego finalizao', { lang: 'es-ES' });
+          const narration = this._speakSpanish('Juego finalizao', { lang: 'es-ES' });
           this._scheduleLevelTimeout(() => {
-            if (this.stage === 'l3_epilogue' && !document.getElementById('l3-epilogue-gameover-wrapper').classList.contains('hidden')) {
-              this._showVisitCounterScreen();
-            }
+            Promise.resolve(narration).then(() => {
+              if (this.stage === 'l3_epilogue' && !document.getElementById('l3-epilogue-gameover-wrapper').classList.contains('hidden')) {
+                this._showVisitCounterScreen();
+              }
+            });
           }, 3000);
         }
 
@@ -5923,6 +6237,16 @@ hasta que el sol expandido la Tierra devora.`;
         }
 
         _showVisitCounterScreen() {
+          if (this.stage === 'l3_epilogue' && this.narrationPending && this.narrationPromise) {
+            const narration = this.narrationPromise;
+            narration.then(() => {
+              if (this.stage === 'l3_epilogue' &&
+                  !document.getElementById('l3-epilogue-gameover-wrapper').classList.contains('hidden')) {
+                this._showVisitCounterScreen();
+              }
+            });
+            return;
+          }
           this._prepareLevelStart();
           this._hideAllScreens();
           this.stage = 'visit_counter';
@@ -5964,6 +6288,7 @@ hasta que el sol expandido la Tierra devora.`;
         // NIVEL 4: "EPÍLOGO" (NONILLONES DE AÑOS Y FIN)
         // =====================================================================
         _clearL4SceneTimer() {
+          this.l4.sceneToken++;
           if (this.l4.sceneTimer) {
             clearTimeout(this.l4.sceneTimer);
             this.l4.sceneTimer = null;
@@ -6003,6 +6328,7 @@ hasta que el sol expandido la Tierra devora.`;
 
         _renderL4Scene() {
           this._clearL4SceneTimer();
+          const sceneToken = this.l4.sceneToken;
           const scene = L4_EPILOGUE_SCENES[this.l4.sceneIndex];
           if (!scene) {
             this._showLevel4FinScreen();
@@ -6051,7 +6377,7 @@ hasta que el sol expandido la Tierra devora.`;
               imgEl.removeAttribute('src');
             } else {
               const preloadedImage = this.preloadedImages.get(imageUrl);
-              if (!preloadedImage || !preloadedImage.complete || preloadedImage.naturalWidth <= 0) {
+              if (!preloadedImage || !this._isDrawableImage(preloadedImage)) {
                 console.warn(`Nivel 4: la imagen ${scene.badge} no está disponible en la precarga.`);
                 imgEl.classList.add('hidden');
                 imgEl.removeAttribute('src');
@@ -6079,9 +6405,10 @@ hasta que el sol expandido la Tierra devora.`;
               document.getElementById('l4-story-text-content').textContent = '';
             }
 
+            let narration = Promise.resolve(false);
             if (scene.voiceText) {
               try {
-                this._speakSpanish(scene.voiceText, {
+                narration = this._speakSpanish(scene.voiceText, {
                   female: scene.voiceRole === 'rubia',
                   gaspar: scene.voiceRole === 'gaspar',
                   lang: 'es-ES'
@@ -6093,17 +6420,21 @@ hasta que el sol expandido la Tierra devora.`;
               this._stopSpeech();
             }
 
+            const sceneIndex = this.l4.sceneIndex;
             this.l4.sceneTimer = setTimeout(() => {
-              if (this.stage !== 'l4_story') return;
-              if (this.l4.sceneIndex + 1 < L4_EPILOGUE_SCENES.length) {
-                this.l4.sceneIndex++;
-                this._renderL4Scene();
-              } else if (scene.waitMusicEnd) {
-                if (this.l4TrackAudio && !this.l4TrackAudio.paused && !this.l4.musicEnded) return;
-                this._showLevel4FinScreen();
-              } else {
-                this._showLevel4FinScreen();
-              }
+              this.l4.sceneTimer = null;
+              Promise.resolve(narration).then(() => {
+                if (this.stage !== 'l4_story' || sceneToken !== this.l4.sceneToken || this.l4.sceneIndex !== sceneIndex) return;
+                if (this.l4.sceneIndex + 1 < L4_EPILOGUE_SCENES.length) {
+                  this.l4.sceneIndex++;
+                  this._renderL4Scene();
+                } else if (scene.waitMusicEnd) {
+                  if (this.l4TrackAudio && !this.l4TrackAudio.paused && !this.l4.musicEnded) return;
+                  this._showLevel4FinScreen();
+                } else {
+                  this._showLevel4FinScreen();
+                }
+              });
             }, scene.durationMs);
           } catch (error) {
             console.error(`Nivel 4: error al renderizar ${scene.badge}; se avanzará con la siguiente escena.`, error);
@@ -6578,7 +6909,7 @@ hasta que el sol expandido la Tierra devora.`;
             const frame = activeList[Math.floor(time * fps) % activeList.length];
             const fixedSpriteSize = 198;
             ctx.drawImage(frame, -fixedSpriteSize / 2, -fixedSpriteSize, fixedSpriteSize, fixedSpriteSize);
-          }
+          } else this._drawFallbackCharacter(ctx, 0, 0, '#475569', '#22d3ee', 100, 'cat', time);
           ctx.restore();
 
           // Ondas de ronroneo hipnótico
@@ -7509,6 +7840,55 @@ hasta que el sol expandido la Tierra devora.`;
           ctx.restore();
         }
 
+        _drawFallbackCharacter(ctx, x, groundY, color, accent, targetH, kind = 'human', time = 0, facing = 1) {
+          const scale = Math.max(0.35, targetH / 100);
+          const bob = Math.sin(time * 5) * 1.5;
+          ctx.save();
+          ctx.translate(x, groundY);
+          if (kind === 'human') ctx.scale(-facing, 1);
+          ctx.scale(scale, scale);
+          ctx.fillStyle = 'rgba(0, 0, 0, 0.28)';
+          ctx.beginPath();
+          ctx.ellipse(0, -2, kind === 'cat' ? 31 : 22, 5, 0, 0, Math.PI * 2);
+          ctx.fill();
+          if (kind === 'cat') {
+            ctx.fillStyle = color;
+            ctx.beginPath();
+            ctx.ellipse(0, -24 + bob, 27, 17, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.beginPath();
+            ctx.arc(1, -57 + bob, 20, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.beginPath();
+            ctx.moveTo(-15, -68 + bob); ctx.lineTo(-11, -91 + bob); ctx.lineTo(0, -73 + bob);
+            ctx.moveTo(4, -73 + bob); ctx.lineTo(17, -91 + bob); ctx.lineTo(19, -65 + bob);
+            ctx.fill();
+            ctx.fillStyle = accent;
+            ctx.beginPath(); ctx.arc(-6, -59 + bob, 2.5, 0, Math.PI * 2); ctx.arc(8, -59 + bob, 2.5, 0, Math.PI * 2); ctx.fill();
+            ctx.strokeStyle = accent;
+            ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.moveTo(-4, -48 + bob); ctx.lineTo(2, -46 + bob); ctx.lineTo(7, -49 + bob); ctx.stroke();
+            return ctx.restore();
+          }
+          ctx.fillStyle = color;
+          ctx.beginPath();
+          ctx.roundRect(-18, -62 + bob, 36, 43, 9);
+          ctx.fill();
+          ctx.fillStyle = '#f1c27d';
+          ctx.beginPath();
+          ctx.arc(0, -76 + bob, 15, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = accent;
+          ctx.beginPath();
+          ctx.arc(-5, -77 + bob, 1.8, 0, Math.PI * 2);
+          ctx.arc(5, -77 + bob, 1.8, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = color;
+          ctx.fillRect(-15, -19, 11, 17);
+          ctx.fillRect(4, -19, 11, 17);
+          ctx.restore();
+        }
+
         _drawKamo(ctx, x, groundY, facing, walkCycle, sadMode, weaponMode, slashProgress, stepFrameIndex = 0, targetH = 148, maxWidth = Infinity) {
           if (this.kamoSprites.loaded) {
             let frame = null;
@@ -7532,6 +7912,7 @@ hasta que el sol expandido la Tierra devora.`;
               return;
             }
           }
+          this._drawFallbackCharacter(ctx, x, groundY, '#1d4ed8', '#facc15', targetH, 'human', walkCycle, facing);
         }
 
         _drawGaspar(ctx, x, groundY, time, scared = true, targetH = 92) {
@@ -7546,9 +7927,10 @@ hasta que el sol expandido la Tierra devora.`;
             ctx.restore();
             return;
           }
+          this._drawFallbackCharacter(ctx, x, groundY, '#475569', '#22d3ee', targetH, 'cat', time);
         }
 
-        _drawCyborgRat(ctx, x, groundY, time, spriteScale = 1) {
+        _drawCyborgRat(ctx, x, groundY, time, spriteScale = 1, facing = 1) {
           const frenzy = this.rat.frenzy || 0;
           const shakeX = Math.sin(time * (12 + frenzy * 4.2)) * (2 + frenzy * 1.7);
           const shakeY = Math.sin(time * (17 + frenzy * 5.1)) * (1.5 + frenzy * 0.9);
@@ -7558,7 +7940,7 @@ hasta que el sol expandido la Tierra devora.`;
           ctx.save();
           ctx.translate(x + horizontalMotion, groundY + shakeY);
           ctx.rotate(tilt);
-          ctx.scale((this.rat.sizeScale || 1) * spriteScale, (this.rat.sizeScale || 1) * spriteScale);
+          ctx.scale(facing * (this.rat.sizeScale || 1) * spriteScale, (this.rat.sizeScale || 1) * spriteScale);
 
           ctx.fillStyle = 'rgba(0,0,0,0.32)';
           ctx.beginPath(); ctx.ellipse(18, -4, 80, 10, 0, 0, Math.PI * 2); ctx.fill();
@@ -7791,18 +8173,18 @@ hasta que el sol expandido la Tierra devora.`;
             const maxRatScale = w * 0.24 / (155 * (this.rat.sizeScale || 1));
             const ratScale = Math.min(spriteSize / 135 * 0.72, maxRatScale);
             const gasparHeight = Math.min(spriteSize * 0.45, h * 0.08);
-            this._drawGaspar(ctx, gasparX, h * 0.26, time, !this.rat.defeated, gasparHeight);
-            this._drawKamo(ctx, kamoX, groundY, 1, 0, false, this.selectedWeapon, this.slashTimer > 0 ? this.slashTimer / 0.28 : 0, 0, kamoHeight, w * 0.2);
-            this._drawMobileGasparBubble(ctx, w * 0.38, h * 0.12, 'Que miedoooo', w * 0.76, time);
-            if (!this.rat.defeated) this._drawCyborgRat(ctx, ratX, groundY, time, ratScale);
+            this._drawGaspar(ctx, gasparX, groundY, time, !this.rat.defeated, gasparHeight);
+            this._drawKamo(ctx, kamoX, groundY, -1, 0, false, this.selectedWeapon, this.slashTimer > 0 ? this.slashTimer / 0.28 : 0, 0, kamoHeight, w * 0.2);
+            this._drawMobileGasparBubble(ctx, gasparX, groundY - gasparHeight - 50, 'que miedo', w * 0.48, time);
+            if (!this.rat.defeated) this._drawCyborgRat(ctx, ratX, groundY, time, ratScale, -1);
           } else {
             this._drawGaspar(ctx, gasparX, groundY, time, !this.rat.defeated);
-            this._drawKamo(ctx, kamoX, groundY, 1, 0, false, this.selectedWeapon, this.slashTimer > 0 ? this.slashTimer / 0.28 : 0, 0);
-            this._drawComicBubble(ctx, gasparX, groundY - 96, 'Que miedoooo', time);
+            this._drawKamo(ctx, kamoX, groundY, -1, 0, false, this.selectedWeapon, this.slashTimer > 0 ? this.slashTimer / 0.28 : 0, 0);
+            this._drawComicBubble(ctx, gasparX, groundY - 96, 'que miedo', time);
           }
 
           if (!this.rat.defeated) {
-            if (!isMobile) this._drawCyborgRat(ctx, ratX, groundY, time);
+            if (!isMobile) this._drawCyborgRat(ctx, ratX, groundY, time, 1, -1);
             if (this.rat.frenzy >= 1.3) {
               ctx.save();
               const labelY = groundY - 132 * this.rat.sizeScale - 15;
